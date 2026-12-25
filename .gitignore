@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.env.*
+.state/
+*.sqlite3*
+output/
+projects/*
+!projects/README.md
+watch.json
+inbox/*
+examples/architecture/sample/inbox/*
+!examples/architecture/sample/inbox/courtyard.md
+!examples/architecture/sample/inbox/riverside.md

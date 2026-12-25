@@ -1,0 +1,26 @@
+{
+  "project": "社区图书馆 · 如何让夜间自习区独立开放？（虚构案例）",
+  "dimensions": {
+    "空间布局": ["自习区", "阅览区", "分区"],
+    "出入动线": ["入口", "通道", "楼梯"],
+    "立面与遮阳": ["立面", "遮阳", "格栅", "挑檐"]
+  },
+  "sources": [
+    {
+      "id": "courtyard",
+      "product": "庭院馆",
+      "label": "方案说明 A",
+      "kind": "file",
+      "location": "inbox/courtyard.md",
+      "every_minutes": 5
+    },
+    {
+      "id": "riverside",
+      "product": "河岸馆",
+      "label": "方案说明 B",
+      "kind": "file",
+      "location": "inbox/riverside.md",
+      "every_minutes": 5
+    }
+  ]
+}
