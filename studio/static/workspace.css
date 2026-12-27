@@ -1,0 +1,60 @@
+.report-space{max-width:1050px;margin:12px 0 48px}
+.report-head,.result-meta,.report-origins,.result-actions,.result-file b,.report-origins a,.result-actions a{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.report-head{justify-content:space-between;margin:0 0 14px}
+.result-sheet{margin-bottom:20px;padding:clamp(16px,2.4vw,32px);border-radius:14px;border:1px solid var(--line);background:white;overflow-wrap:anywhere}
+.selected-report{border-color:var(--tea);box-shadow:0 4px 18px #13352909}
+.result-meta,.report-origins{font-size:14px;color:var(--muted)}
+.result-meta span{background:var(--light);color:var(--tea);border-radius:6px;padding:4px 9px}
+.result-meta small{margin-left:auto;font-size:13px}
+.result-sheet h2{font-size:clamp(19px,2vw,24px);line-height:1.45;margin:18px 0 10px;text-wrap:balance}
+.result-sheet h2 a{color:inherit;font-size:inherit;text-decoration:none}
+.result-sheet p{font-size:15px;line-height:1.85;max-width:52em;margin:0 0 18px;white-space:pre-wrap}
+.report-origins a{gap:4px;color:var(--tea);font-size:14px}
+.result-file,.out-destination{background:#f2f6f2;padding:14px 16px;border-radius:9px;margin:20px 0}
+.out-destination{color:var(--tea);margin:0 0 18px;font-size:13px;overflow-wrap:anywhere;line-height:1.6}
+.result-file b{font-size:13px;color:var(--tea);gap:6px}
+.result-file code{display:block;margin-top:7px;line-height:1.8;font-size:13px;user-select:all;overflow-wrap:anywhere}
+.result-actions a{color:white;background:var(--tea);padding:10px 16px;border-radius:9px;text-decoration:none;margin-left:auto}
+.result-actions a:hover{background:#134a3f}
+@media(max-width:600px){
+ .report-head{gap:2px}
+ .result-sheet{display:flex;flex-direction:column}
+ .result-meta,.result-sheet h2{order:-2}
+ .result-meta small{width:100%}
+ .result-actions{order:-1;gap:7px;margin:4px 0 16px}
+ .result-actions button,.result-actions a{font-size:13px;padding:8px 6px;gap:4px}
+ .result-actions a{margin-left:0}
+ .result-file{margin-bottom:0}
+}
+.intake-box{margin:14px 0 18px;padding:14px 20px;border:1px solid var(--line);background:#fff;border-radius:12px}
+.intake-title,.intake-title h3,.intake-path{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.intake-title{justify-content:space-between}
+.intake-title h3{font-size:15px;margin:0}
+.intake-title h3+small{margin-right:auto}
+.intake-title button,.intake-path button{font-size:13px}
+.intake-box p,.out-help{font-size:13px;margin:3px 0;color:var(--muted)}
+.intake-path{background:#f6f7f4;border-radius:7px;padding:9px 12px;margin:10px auto 4px}
+.intake-path code{font-size:12px;overflow-wrap:anywhere;flex:1;min-width:130px}
+.intake-box li{overflow-wrap:anywhere}
+dialog.out-dialog{width:min(670px,95vw)}
+.out-kinds{border:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 14px;padding:0;min-width:0}
+.out-dialog label[hidden]{display:none}
+.out-kinds legend,.out-dialog b{font-size:14px;font-weight:600}
+.out-kinds legend{padding:0 0 7px}
+.out-kinds label{display:block;border:1px solid var(--line);border-radius:9px;padding:13px 10px;cursor:pointer;font-size:14px;margin:0}
+.out-kinds label:has(:checked){background:var(--light);border-color:var(--tea);color:var(--tea)}
+.out-kinds small,.out-list small{display:block;margin:5px 0 0;font-size:12px;color:var(--muted);font-weight:400}
+.out-kinds input[type=radio]{width:14px;height:14px;margin:0 6px 0 0;accent-color:var(--tea);vertical-align:-1px}
+.out-list{max-height:26vh;min-height:70px;overflow:auto;margin:9px 0;border:1px solid var(--line);border-radius:9px}
+.out-list label:not([hidden]){display:flex;align-items:center;gap:12px;padding:11px 13px;margin:0;cursor:pointer}
+.out-list label+label{border-top:1px solid var(--line)}
+.out-list label:has(:checked){background:#f1f7f3}
+.out-list label:hover{background:#edf4ef}
+.out-list span{min-width:0;flex:1;overflow-wrap:anywhere}
+.out-dialog .foot .text{margin-right:auto;font-size:13px}
+@media(max-width:570px){
+ .out-kinds{gap:5px}.out-kinds small{display:none}.out-kinds label{font-size:12px;padding:12px 4px;text-align:center}
+ .out-kinds input[type=radio]{margin-right:3px;width:12px;height:12px}
+ .out-dialog .foot{gap:6px;padding-inline:12px;flex-wrap:wrap}.out-dialog .foot button{font-size:12px;padding-inline:8px}
+ .intake-box{padding:12px}.intake-title{gap:6px}.out-list label:not([hidden]){gap:8px;padding:10px}
+}

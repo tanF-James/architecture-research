@@ -1,0 +1,444 @@
+[
+  {
+    "id": "tainan",
+    "name": "台南市立图书馆",
+    "en": "Tainan Public Library",
+    "city": "台南",
+    "architect": "Mecanoo + MAYU Architects",
+    "year": "2020",
+    "category": "图书馆",
+    "tags": ["独立入口", "自修室", "下沉庭院", "悬挑遮阳"],
+    "summary": "130 席自修室与儿童阅览区同层。上部楼层逐层外挑，为四个下沉庭院遮阳。",
+    "route": "自修室设独立入口。从广场到这扇门的具体走法待核实。",
+    "access": "设计方按全天自习规划，实际开放时段和入室凭证待核实。",
+    "notes": "在方案图上圈出主馆闭馆后的自习区，检查读者到入口和卫生间是否都能绕开停用区。",
+    "plate": "tainan",
+    "sources": [
+      {
+        "url": "https://www.mecanoo.nl/Projects/project/164/Tainan-Public-Library",
+        "label": "Mecanoo 项目说明",
+        "kind": "设计说明",
+        "excerpt": "设计方记录工程实施至 2020 年，规划了 130 席全天自修室，并为它单设入口。",
+        "date": "",
+        "fields": ["summary", "route"],
+        "group": "tainan-design"
+      },
+      {
+        "url": "https://www.archdaily.com/957064/tainan-public-library-mecanoo-plus-mayu-architects",
+        "label": "ArchDaily 建筑师供稿",
+        "kind": "项目报道",
+        "excerpt": "建筑师介绍了儿童区同层的自修室和专用入口。页面的项目年份标为 2021 年。",
+        "date": "2021-02-16",
+        "fields": ["summary", "route"],
+        "group": "tainan-design"
+      },
+      {
+        "url": "https://www.archiposition.com/items/20210224104746",
+        "label": "有方 项目报道",
+        "kind": "项目报道",
+        "excerpt": "报道列出 2020 年建成，介绍了自修室的独立出入口和全天使用设想。",
+        "date": "2021-02-24",
+        "fields": ["summary", "route"],
+        "group": "tainan-design"
+      },
+      {
+        "url": "https://www.gooood.cn/tainan-public-library-by-mecanoo-mayu-architects.htm",
+        "label": "谷德设计网 中英项目说明",
+        "afterText": "2021-02-23",
+        "beforeText": "点击联系该项目/文章的创作/分享者",
+        "kind": "项目报道",
+        "excerpt": "两家设计单位提供的说明提到悬挑下的四处庭院和自修室单独进出的安排。",
+        "date": "2021-02-23",
+        "fields": ["summary", "route"],
+        "group": "tainan-design"
+      }
+    ]
+  },
+  {
+    "id": "bruhl",
+    "name": "布吕尔市政厅与图书馆",
+    "en": "Brühl City Hall and Library",
+    "city": "布吕尔",
+    "architect": "JSWD Architekten",
+    "year": "2023",
+    "category": "图书馆",
+    "tags": ["共享门厅", "主入口刷卡", "分时开放", "旧楼扩建", "阅读庭院"],
+    "summary": "步行街、广场和旧市政厅的人流在新门厅交汇。图书馆使用新楼各层，儿童区面向阅读庭院。",
+    "route": "延时段在 Steinweg 主入口刷借书证，通过后可使用图书馆的四个楼层。",
+    "access": "延时段限年满 16 岁且持有效借书证的读者。市政府另列 2026 年 12 月 24 至 26 日闭馆。",
+    "notes": "若只开放自习区，沿共享门厅、楼梯和电梯逐层检查，找出还需单独控制的门。",
+    "plate": "bruhl",
+    "sources": [
+      {
+        "url": "https://jswd.de/projects/rathaus-bruehl",
+        "label": "JSWD 改扩建设计说明",
+        "kind": "设计说明",
+        "excerpt": "新门厅衔接步行街、广场和旧楼。图书馆使用新楼各层，儿童阅览区通向庭院。",
+        "date": "",
+        "fields": ["summary"],
+        "group": "bruhl-design"
+      },
+      {
+        "url": "https://bib.bruehl.de/Willkommen/Die-B%C3%BCcherei",
+        "label": "布吕尔市图书馆 延时入馆规则",
+        "kind": "运营公告",
+        "excerpt": "年满 16 岁的读者可凭有效借书证从 Steinweg 主入口进入四个楼层。门旁的全天设施是室外还书口。",
+        "date": "",
+        "fields": ["route", "access"],
+        "group": "bruhl-library"
+      },
+      {
+        "url": "https://www.bruehl.de/oeffnungszeiten.php",
+        "label": "布吕尔市政府 开放时间及节日安排",
+        "kind": "运营公告",
+        "excerpt": "常规周六开放至 15 时。2026 年 12 月 24 至 26 日另有闭馆安排。",
+        "date": "",
+        "fields": ["access"],
+        "group": "bruhl-hours",
+        "start": "2026-12-24",
+        "end": "2026-12-26"
+      },
+      {
+        "url": "https://archeyes.com/bruhl-city-hall-and-library-by-jswd-revitalizing-heritage-with-contemporary-civic-architecture/",
+        "label": "ArchEyes 市政厅扩建报道",
+        "kind": "项目报道",
+        "excerpt": "报道介绍了新旧建筑间的门厅和儿童图书馆外的阅读庭院。",
+        "date": "2025-08-12",
+        "fields": ["summary"],
+        "group": "bruhl-design"
+      }
+    ]
+  },
+  {
+    "id": "musashino",
+    "name": "武藏野美术大学图书馆",
+    "en": "Musashino Art University Library",
+    "city": "东京小平市",
+    "architect": "藤本壮介",
+    "year": "2010",
+    "category": "图书馆",
+    "tags": ["校园图书馆", "螺旋书墙", "径向通道", "校外参观"],
+    "summary": "连续的书架围成螺旋形书墙。墙上留出大开口，让读者能看见并穿行到相邻区域。",
+    "route": "馆内可沿书墙绕行，也可从开口横穿。夜间入口待核实。",
+    "access": "校外人士因特定研究目的参观，需至少提前两周咨询。学生夜间通行规则待核实。",
+    "notes": "先画出沿书墙行走和穿过开口的两组路线，模拟封闭部分阅览区后还剩哪些捷径。",
+    "plate": "musashino",
+    "sources": [
+      {
+        "url": "https://archeyes.com/sou-fujimoto-musashino-art-university-museum-library/",
+        "label": "ArchEyes 螺旋书墙设计报道",
+        "kind": "项目报道",
+        "excerpt": "建筑师在螺旋书墙上设置开口，读者可以沿弧线行走或径向穿过书墙。",
+        "date": "2016-01-04",
+        "fields": ["summary", "route"],
+        "group": "musashino-design"
+      },
+      {
+        "url": "https://mauml.musabi.ac.jp/library/visitors/",
+        "label": "武藏野美术大学 校外访客指南",
+        "kind": "运营公告",
+        "excerpt": "因特定研究或调查参观鹰之台校区图书馆，需在计划到访日两周前联系馆方。",
+        "date": "",
+        "fields": ["access"],
+        "group": "musashino-visits"
+      }
+    ]
+  },
+  {
+    "id": "qingdao",
+    "name": "青岛西海岸图书馆七墩山路馆",
+    "en": "",
+    "city": "青岛",
+    "architect": "",
+    "year": "",
+    "category": "图书馆",
+    "tags": ["24 小时自助借阅", "独立入口", "正门安检", "临时改道"],
+    "summary": "首层东南侧设 44 席自助借阅区，与少儿阅览区和报刊阅览区同层。",
+    "route": "2025 年 11 月维修期间，馆方临时封闭独立出入口，要求经正门安检进出。现行入口待核实。",
+    "access": "馆方列出借书卡、身份证或电子借阅证二维码。2026 年 5 月开放表与中秋国庆公告均提到自助服务，未说明独立入口恢复日期。",
+    "notes": "为独立入口停用的情况另画一条路线。主馆闭馆后，读者还能否经正门安检进入自助区？",
+    "plate": "riverside",
+    "sources": [
+      {
+        "url": "https://www.huangdaolib.net/home/pages/index?cate_id=23",
+        "label": "青岛西海岸图书馆 馆舍介绍",
+        "kind": "运营公告",
+        "excerpt": "馆方介绍首层东南侧的自助借阅区有 44 席，支持借书卡、身份证和电子借阅证二维码。",
+        "date": "",
+        "fields": ["summary", "access"],
+        "group": "qingdao-guide"
+      },
+      {
+        "url": "https://huangdaolib.net/home/pages/detail?cate_id=26&id=7067",
+        "label": "青岛西海岸图书馆 维修通知",
+        "kind": "运营公告",
+        "excerpt": "自 2025 年 11 月 17 日起，维修期间改走正门安检，独立出入口临时关闭，自助区限周二至周日白天使用。",
+        "date": "2025-11-15",
+        "fields": ["route", "access"],
+        "group": "qingdao-repair"
+      },
+      {
+        "url": "https://www.xihaian.gov.cn/zwgk/bmgk/whly/gkml/zdgz/ggwh/fwjg/202605/t20260526_10608828.shtml",
+        "label": "西海岸新区文旅局 免费开放一览表",
+        "kind": "运营公告",
+        "excerpt": "七墩山路馆的说明分列主馆周一闭馆与自助服务全天开放。表中未指定自助区入口。",
+        "date": "2026-05-26",
+        "fields": ["access"],
+        "group": "qingdao-hours"
+      },
+      {
+        "url": "https://www.huangdaolib.net/home/pages/detail?cate_id=26&id=8271&nav_id=15",
+        "label": "青岛西海岸图书馆 中秋国庆安排",
+        "kind": "运营公告",
+        "excerpt": "多馆假期公告写明 24 小时自助借阅空间正常开放，未交代七墩山路馆的进出通道。",
+        "date": "2026-09-20",
+        "fields": ["access"],
+        "group": "qingdao-holiday"
+      }
+    ]
+  },
+  {
+    "id": "clifton",
+    "name": "诺丁汉特伦特大学克利夫顿图书馆",
+    "en": "Clifton Library",
+    "city": "诺丁汉",
+    "architect": "",
+    "year": "",
+    "category": "图书馆",
+    "tags": ["校园图书馆", "独立入口", "全天学习区", "学生证"],
+    "summary": "学习空间分布在两层，既有安静自习区，也有小组活动区。全天学习区提供电脑与打印服务。",
+    "route": "主入口关闭后，学生从专用入口进入学习区。中间是否经过其他房间待核实。",
+    "access": "校方要求凭本校学生证进入全天学习区。部分服务仅在咨询台开放时提供。",
+    "notes": "把夜间仍需使用的打印机和电脑标在图上，核查设备是否全部落在可通行区域。",
+    "plate": "campus",
+    "sources": [
+      {
+        "url": "https://www.ntu.ac.uk/study-and-courses/courses/our-facilities/clifton-library",
+        "label": "诺丁汉特伦特大学 馆舍与开放说明",
+        "kind": "运营公告",
+        "excerpt": "校方说明，主入口关闭后可凭本校学生证经专用入口到达全天学习区，使用电脑和打印服务。",
+        "date": "",
+        "fields": ["summary", "route", "access"],
+        "group": "clifton-guide"
+      },
+      {
+        "url": "https://www.ntu.ac.uk/m/library/opening-hours",
+        "label": "诺丁汉特伦特大学 图书馆开放时间",
+        "kind": "运营公告",
+        "excerpt": "校方分列图书馆和全天学习区的时段，重申主入口关闭后需持学生证走专用入口，部分服务受咨询台时间限制。",
+        "date": "",
+        "fields": ["route", "access"],
+        "group": "clifton-guide"
+      },
+      {
+        "url": "https://www.ntu.ac.uk/m/library/finding-your-way-around-the-library",
+        "label": "诺丁汉特伦特大学 各馆空间导览",
+        "kind": "运营公告",
+        "excerpt": "克利夫顿馆两层学习空间包括安静区、小组区和全天学习区，配有无障碍入口和电梯。",
+        "date": "",
+        "fields": ["summary"],
+        "group": "clifton-spaces"
+      }
+    ]
+  },
+  {
+    "id": "uri",
+    "name": "罗德岛大学图书馆",
+    "en": "Robert L. Carothers Library & Learning Commons",
+    "city": "金斯顿",
+    "architect": "",
+    "year": "1993",
+    "category": "图书馆",
+    "tags": ["校园图书馆", "夜间自习", "分时通行", "校园卡门禁"],
+    "summary": "24 小时自习室位于首层，2019 年扩建增设 67 席。学年内晚 11 点前后进门方式不同。",
+    "route": "晚 11 点前可从馆内进入，之后按指引在图书馆入口区域的棕色门刷卡。该门是否直通室外待核实。",
+    "access": "校方说明学年内每晚开放，含周末。晚 11 点后需备好本校证件，假期另查。",
+    "notes": "在入口区标出主馆闭门的位置，确认闭馆后读者能否从室外到达自习室刷卡点。",
+    "plate": "courtyard",
+    "sources": [
+      {
+        "url": "https://web.uri.edu/library/services/spaces/study-spaces/",
+        "label": "罗德岛大学 学习空间指南",
+        "kind": "运营公告",
+        "excerpt": "学年内自习室每晚开放。晚 11 点前可从馆内进入，之后校方提示准备好校园卡，在入口区棕色门处刷卡。",
+        "date": "",
+        "fields": ["summary", "route", "access"],
+        "group": "uri-guide"
+      },
+      {
+        "url": "https://web.uri.edu/library/contact/carothers-building-directory/",
+        "label": "罗德岛大学 馆舍楼层索引",
+        "kind": "运营公告",
+        "excerpt": "馆方把全天自习室列在卡罗瑟斯图书馆首层。",
+        "date": "",
+        "fields": ["summary"],
+        "group": "uri-floors"
+      },
+      {
+        "url": "https://web.uri.edu/library/about/history/",
+        "label": "罗德岛大学 图书馆沿革",
+        "kind": "项目报道",
+        "excerpt": "图书馆于 1964 年迁入现址，现有馆舍于 1993 年建成。2019 年全天自习室扩建，增加 67 席。",
+        "date": "",
+        "fields": ["summary"],
+        "group": "uri-history"
+      }
+    ]
+  },
+  {
+    "id": "luoshe",
+    "name": "无锡市洛社第二中心小学体育馆",
+    "en": "Wuxi Second Luoshe Central Primary School",
+    "city": "无锡",
+    "architect": "c+d 设计中心",
+    "year": "2025",
+    "category": "体育馆",
+    "tags": ["学校体育馆", "社区共享", "沿街布置", "分时开放", "独立入口"],
+    "summary": "体育馆面向南侧城市道路。地下游泳馆、地面体育馆和二层排球馆各设独立出入口。",
+    "route": "三个场馆可分别进出。社区访客到各层是否会经过教学区待核实。",
+    "access": "设计考虑向社区分时开放，实际开放时段、预约和门禁规则待核实。",
+    "notes": "分别画出社区访客去往三个场馆的路线，核对晚间要开放哪些楼梯、电梯和更衣室。",
+    "plate": "gym",
+    "sources": [
+      {
+        "url": "https://www.gooood.cn/wuxi-second-luoshe-central-primary-school-by-cd-studio.htm",
+        "label": "谷德设计网 洛社二小艺体楼设计说明",
+        "kind": "设计说明",
+        "excerpt": "体育馆朝向南侧道路，三个楼层的运动场馆各设出入口，以便在不同时段向社区开放。",
+        "date": "2026-03-16",
+        "fields": ["summary", "route"],
+        "group": "luoshe-design"
+      }
+    ]
+  },
+  {
+    "id": "amstelveen",
+    "name": "阿姆斯特尔芬中学体育馆",
+    "en": "Amstelveen College",
+    "city": "阿姆斯特尔芬",
+    "architect": "DMV architecten",
+    "year": "2012",
+    "category": "体育馆",
+    "tags": ["学校体育馆", "社区共享", "独立入口", "跨河连桥", "可分隔球馆"],
+    "summary": "独立体育馆与学校隔水相连，室内大场地可分成三个运动空间。",
+    "route": "从校内过门、跨桥到达体育设施。另设独立入口，方便社区居民课后进馆。",
+    "access": "2013 年项目报道提到社区课后使用。现行开放时段与预约方式待核实。",
+    "notes": "分别标出校内过桥路线和社区入口，检查关闭教学区后，访客能否独立使用场馆及配套空间。",
+    "plate": "gym",
+    "sources": [
+      {
+        "url": "https://www.archdaily.com/452330/amstelveen-college-dmv-architects",
+        "label": "ArchDaily 阿姆斯特尔芬中学项目报道",
+        "kind": "项目报道",
+        "excerpt": "从学校过桥可到体育设施。报道提到体育馆可一分为三，另有入口供社区课后使用。",
+        "date": "2013-12-02",
+        "fields": ["summary", "route", "access"],
+        "group": "amstelveen-design"
+      }
+    ]
+  },
+  {
+    "id": "tongzhou",
+    "name": "首师大附中通州校区体育馆",
+    "en": "",
+    "city": "北京",
+    "architect": "",
+    "year": "",
+    "category": "体育馆",
+    "tags": ["学校体育馆", "社区开放", "夜间预约", "扫码闸机", "教学区隔离"],
+    "summary": "学校在运动场地与教学楼之间设置隔离设施，另为预约居民安排到篮球场的路线。",
+    "route": "报道记录了居民从西门旁的小门扫码过闸、下楼梯到篮球场的走法。羽毛球场路线待核实。",
+    "access": "2026 年 11 月走访时已有居民夜间使用。进出需实名预约、扫码，学校活动可能影响开放。",
+    "notes": "从场地反向检查居民离场路线，确认晚间扫码点、楼梯和教学区隔离设施的位置。",
+    "plate": "gym",
+    "sources": [
+      {
+        "url": "https://www.beijing.gov.cn/fuwu/bmfw/sy/jrts/202612/t20261202_4962110.html",
+        "label": "北京市政府转载 北京日报场馆走访",
+        "kind": "项目报道",
+        "excerpt": "记者记录了预约者晚间扫码入校、下楼到篮球场的路径，并介绍了运动场地与教学楼间的隔离设施。",
+        "date": "2026-12-02",
+        "fields": ["summary", "route", "access"],
+        "group": "tongzhou-report"
+      }
+    ]
+  },
+  {
+    "id": "lochal",
+    "name": "蒂尔堡机车库图书馆",
+    "en": "LocHal Public Library",
+    "city": "蒂尔堡",
+    "architect": "CIVIC architects + Braaksma & Roos，室内设计 Mecanoo",
+    "year": "2018",
+    "category": "图书馆",
+    "tags": ["旧厂房改造", "工业遗产", "轨道保留", "活动家具", "阶梯看台"],
+    "summary": "旧机车库改成图书馆。大桌可沿地面保留的铁轨移动，两张桌子拼成舞台时，台阶可作看台。",
+    "route": "沿室内街穿过旧机车库，两侧保留的工业柱加装桌面和照明，供读者停留阅览。",
+    "access": "项目说明展示了阅读、协作与活动布置。现行场地预约和晚间开放条件待核实。",
+    "notes": "在同一张图上叠画日常阅览和活动两种布置，检查桌子移动时还剩多少通行宽度。",
+    "plate": "community",
+    "sources": [
+      {
+        "url": "https://www.mecanoo.nl/Projects/project/221/LocHal-Public-Library",
+        "label": "Mecanoo 机车库室内改造说明",
+        "kind": "设计说明",
+        "excerpt": "室内街两侧的旧柱旁增设阅览桌。沿铁轨移动的大桌可与阶梯组成舞台和看台。",
+        "date": "",
+        "fields": ["summary", "route"],
+        "group": "lochal-design"
+      }
+    ]
+  },
+  {
+    "id": "tate",
+    "name": "泰特现代美术馆一期",
+    "en": "Tate Modern",
+    "city": "伦敦",
+    "architect": "Herzog & de Meuron",
+    "year": "2000",
+    "category": "美术馆",
+    "tags": ["旧厂房改造", "工业遗产", "入口坡道", "涡轮大厅", "滨水步道"],
+    "summary": "旧电站的涡轮大厅成为贯通建筑的公共空间。原楼板局部保留为平台，向北衔接河岸步道。",
+    "route": "一期设计中，西侧室外坡道下至大厅底层，北侧沿河步道经入口接入平台。",
+    "access": "设计方把大厅作为公共活动场所。该说明针对一期，今天可用的入口和时段待核实。",
+    "notes": "把室外地坪、大厅底层和旧楼板标在同一张剖面上，比较坡道与平层入口各自连接的空间。",
+    "plate": "riverside",
+    "sources": [
+      {
+        "url": "https://www.herzogdemeuron.com/projects/126-tate-modern/",
+        "label": "赫尔佐格与德梅隆 一期改造说明",
+        "kind": "设计说明",
+        "excerpt": "西侧坡道引人下至涡轮大厅，北入口连接滨河步道。大厅内的平台来自原有楼板。",
+        "date": "",
+        "fields": ["summary", "route"],
+        "group": "tate-design"
+      }
+    ]
+  },
+  {
+    "id": "greenhill",
+    "name": "上海杨浦滨江绿之丘",
+    "en": "Green Hill",
+    "city": "上海",
+    "architect": "同济原作设计工作室",
+    "year": "2019",
+    "category": "滨江综合体",
+    "tags": ["旧仓库改造", "框架保留", "滨江步道", "双螺旋楼梯", "中庭采光"],
+    "summary": "烟草仓库保留部分框架，打通中间三跨的上下两层供道路穿行。在道路上方开设中庭，引入天光。",
+    "route": "城市一侧以绿坡衔接退台，楼梯和坡道接向江岸。中庭内用双螺旋楼梯连接各层。",
+    "access": "设计方将公共绿地、交通与配套用房结合。室外步道和室内场地的开放时段待核实。",
+    "notes": "叠合原有柱网、车行净空和人行标高，找出哪些楼板需要局部打开，哪些能继续作为步行平台。",
+    "plate": "riverside",
+    "sources": [
+      {
+        "url": "https://www.gooood.cn/green-hill-regeneration-of-no-1500-yang-shupu-rd-yangpu-district-shanghai-china-by-tjadoriginal-design-studio.htm",
+        "label": "谷德设计网 同济原作改造说明",
+        "kind": "设计说明",
+        "excerpt": "原仓库中部让出市政道路空间。设计以绿坡、楼梯连接城市和江岸，并在道路上方设置采光中庭。",
+        "date": "2020-04-15",
+        "fields": ["summary", "route"],
+        "group": "greenhill-design"
+      }
+    ]
+  }
+]

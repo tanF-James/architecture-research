@@ -1,0 +1,25 @@
+/* Keep the shared evidence and dialog styles scoped to the recall page. */
+.knowledge-title,.knowledge-meta,.knowledge-links{
+ display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;overflow-wrap:anywhere
+}
+.knowledge-title{justify-content:space-between;margin-bottom:15px}
+.knowledge-title h2{margin:0}
+.knowledge-card h2{margin-top:5px}
+.knowledge-meta{font-size:12px;color:var(--tea)}
+.knowledge-meta strong{color:#8a4d14;font-weight:500}
+.knowledge-card .evidence{padding:1px 0 1px 15px;margin:18px 0}
+.knowledge-card .evidence>small{display:block;margin-top:3px}
+.knowledge-card .evidence p{color:var(--ink);max-width:78em;margin:5px 0}
+.knowledge-card mark{background:var(--light);color:#164f42;border-radius:2px}
+.knowledge-card .knowledge-pending{border-color:#ce9c61}
+.knowledge-card .knowledge-pending mark{background:#fff0d9;color:#704110}
+.knowledge-card .knowledge-pending b{color:#8a4d14}
+.knowledge-links{gap:5px 20px;font-size:13px}
+.knowledge-links button{min-height:26px}
+.knowledge-card>.actions{display:flex;border-top:1px solid var(--line);padding-top:14px}
+@media(max-width:600px){
+ .knowledge-card{padding:15px}
+ .knowledge-card .evidence{padding-left:10px}
+ .knowledge-card>.actions button{font-size:13px;padding-inline:10px}
+ .knowledge-links button{min-height:34px}
+}

@@ -1,0 +1,53 @@
+{
+  "id": "hospital",
+  "topic": "医院流线分析",
+  "question": "从街道到诊区，哪些节点能确认医护、患者和救护车如何分流，紧急疏散路径又能追到哪里？",
+  "cases": [
+    {
+      "name": "纳尔逊·曼德拉儿童医院",
+      "source": "https://www.archdaily.com/870774/nelson-mandela-childrens-hospital-sheppard-robson-plus-john-cooper-architecture-plus-gapp-plus-ruben",
+      "finding": "设计方用一条中央街道连接六个专科翼，沿线设三处主要交汇点，并以分层减少交叉、帮助辨向。病房布置在翼楼上层，重症监护设施位于较低楼层。",
+      "locator": "在正文查找「three main junctions」，再看图集前含「critical care」的末段。",
+      "plates": [
+        {
+          "id": "27ba8e7daf995ee1",
+          "check": "从患者入口沿中央街道往专科翼走，能在这一层定位哪几处交汇点？"
+        },
+        {
+          "id": "26831bed1d1f2dea",
+          "check": "与地面层对照，哪些楼梯或电梯接到专科翼，图例能否区分医护与患者使用的通道？"
+        },
+        {
+          "id": "153bf974ab81c11e",
+          "check": "剖切线是否穿过病房和重症监护区，能否对上两层平面中的同一处楼梯或电梯？"
+        }
+      ],
+      "gap": "分层说明未指明医护和患者在哪一段分开。救护车从哪一侧接入、病区疏散如何到达室外也待核实。"
+    },
+    {
+      "name": "山东大学齐鲁医院急诊综合楼",
+      "source": "https://www.archdaily.com/1003042/qilu-hospital-of-shandong-university-emergency-medical-building-meng-achitects",
+      "finding": "设计方利用高差设置双首层。救护车从较高的文化西路侧接入急救区，出租车在较低的趵突泉南路侧落客。接驳区与「城市客厅」平层相连，医梯联系护理单元、医技区和急诊区。",
+      "locator": "查找「Functionality」段的「ambulances」及「elevators」，再看「Circulation」段的「double F1」与「urban parlor」。",
+      "plates": [
+        {
+          "id": "d4fc8aa13fd8a528",
+          "check": "分别沿文化西路和趵突泉南路找出入口，救护车驶入线、出租车驶离线与步行入口有无交点？"
+        },
+        {
+          "id": "0a1c6d27b0e18972",
+          "check": "一层对应哪侧到达面？从急救入口到抢救室、医梯之间，能否辨认与患者候诊通道的交点？"
+        },
+        {
+          "id": "c48c4e578dbef56b",
+          "check": "从出租车下客处到门厅，照片能否同时看清路缘、步行通道和车辆驶离方向？"
+        }
+      ],
+      "gap": "两侧到达不同，仍需核对下车后的患者路径、医梯使用权限和担架交接点。疏散出口及其室外去向缺专项图纸佐证。"
+    }
+  ],
+  "bridge": {
+    "to": "hotel",
+    "question": "在宾馆总图上分别画出车辆落客后驶离的路线、下车旅客和街道行人走到大堂的路线，哪一段能分开，哪里还需穿越车道？"
+  }
+}

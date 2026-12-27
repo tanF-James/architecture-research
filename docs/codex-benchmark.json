@@ -1,0 +1,331 @@
+[
+  {
+    "mode": "mcp",
+    "task": 0,
+    "seconds": 15.7,
+    "usage": {
+      "input_tokens": 41206,
+      "cached_input_tokens": 36484,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 107,
+      "reasoning_output_tokens": 0
+    },
+    "answer": "示例 · 梧桐巷庭院住宅 | 起居空间的分与合 | 罗比住宅",
+    "calls": [
+      [
+        "exec",
+        null,
+        null
+      ],
+      [
+        "atlas_lookup",
+        "completed",
+        null
+      ],
+      [
+        "exec",
+        null,
+        null
+      ]
+    ],
+    "errors": [],
+    "exit": 0
+  },
+  {
+    "mode": "mcp",
+    "task": 1,
+    "seconds": 13.2,
+    "usage": {
+      "input_tokens": 27311,
+      "cached_input_tokens": 22757,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 80,
+      "reasoning_output_tokens": 0
+    },
+    "answer": "示例 · 城际铁路南站 | 站前集散与入口识别 | 华盛顿联合车站",
+    "calls": [
+      [
+        "atlas_lookup",
+        "completed",
+        null
+      ],
+      [
+        "exec",
+        null,
+        null
+      ]
+    ],
+    "errors": [],
+    "exit": 0
+  },
+  {
+    "mode": "onlyMcp",
+    "task": 0,
+    "seconds": 11.0,
+    "answer": "示例 · 梧桐巷庭院住宅|起居空间的分与合|罗比住宅",
+    "calls": [
+      [
+        "atlas_lookup",
+        "completed"
+      ]
+    ],
+    "usage": {
+      "totalTokens": 41370,
+      "inputTokens": 41266,
+      "cachedInputTokens": 27309,
+      "cacheWriteInputTokens": 0,
+      "outputTokens": 104,
+      "reasoningOutputTokens": 0
+    },
+    "model": "gpt-6.3-astra",
+    "status": "completed"
+  },
+  {
+    "mode": "onlyMcp",
+    "task": 1,
+    "seconds": 12.5,
+    "answer": "示例 · 城际铁路南站|站前集散与入口识别|华盛顿联合车站",
+    "calls": [
+      [
+        "atlas_lookup",
+        "completed"
+      ]
+    ],
+    "usage": {
+      "totalTokens": 41372,
+      "inputTokens": 41267,
+      "cachedInputTokens": 27310,
+      "cacheWriteInputTokens": 0,
+      "outputTokens": 105,
+      "reasoningOutputTokens": 0
+    },
+    "model": "gpt-6.3-astra",
+    "status": "completed"
+  },
+  {
+    "mode": "skillMcp",
+    "task": 0,
+    "seconds": 12.1,
+    "answer": "示例 · 梧桐巷庭院住宅 | 起居空间的分与合 | 罗比住宅",
+    "calls": [
+      [
+        "atlas_lookup",
+        "completed"
+      ]
+    ],
+    "usage": {
+      "totalTokens": 44589,
+      "inputTokens": 44471,
+      "cachedInputTokens": 41857,
+      "cacheWriteInputTokens": 0,
+      "outputTokens": 118,
+      "reasoningOutputTokens": 0
+    },
+    "model": "gpt-6.3-astra",
+    "status": "completed"
+  },
+  {
+    "mode": "skillMcp",
+    "task": 1,
+    "seconds": 8.8,
+    "answer": "示例 · 城际铁路南站 | 站前集散与入口识别 | 华盛顿联合车站",
+    "calls": [
+      [
+        "atlas_lookup",
+        "completed"
+      ]
+    ],
+    "usage": {
+      "totalTokens": 29559,
+      "inputTokens": 29476,
+      "cachedInputTokens": 19742,
+      "cacheWriteInputTokens": 0,
+      "outputTokens": 83,
+      "reasoningOutputTokens": 0
+    },
+    "model": "gpt-6.3-astra",
+    "status": "completed"
+  },
+  {
+    "mode": "acp",
+    "task": 0,
+    "seconds": 12.5,
+    "config": {
+      "model": "gpt-6.3-astra",
+      "reasoning_effort": "low",
+      "mode": "read-only"
+    },
+    "calls": [
+      [
+        "execute",
+        "atlas: atlas_lookup"
+      ]
+    ],
+    "usage": [
+      {
+        "totalTokens": 14489,
+        "inputTokens": 14446,
+        "cachedReadTokens": 10368,
+        "cachedWriteTokens": 0,
+        "outputTokens": 43,
+        "thoughtTokens": 0
+      },
+      {
+        "totalTokens": 14668,
+        "inputTokens": 14632,
+        "cachedReadTokens": 14443,
+        "cachedWriteTokens": 0,
+        "outputTokens": 36,
+        "thoughtTokens": 0
+      },
+      {
+        "totalTokens": 14862,
+        "inputTokens": 14834,
+        "cachedReadTokens": 14629,
+        "cachedWriteTokens": 0,
+        "outputTokens": 28,
+        "thoughtTokens": 0
+      }
+    ],
+    "answer": "我会按指定编号只读查询一次。示例 · 梧桐巷庭院住宅 | 起居空间的分与合 | 罗比住宅",
+    "reason": "end_turn"
+  },
+  {
+    "mode": "acp",
+    "task": 1,
+    "seconds": 14.5,
+    "config": {
+      "model": "gpt-6.3-astra",
+      "reasoning_effort": "low",
+      "mode": "read-only"
+    },
+    "calls": [
+      [
+        "execute",
+        "atlas: atlas_lookup"
+      ]
+    ],
+    "usage": [
+      {
+        "totalTokens": 14493,
+        "inputTokens": 14446,
+        "cachedReadTokens": 10368,
+        "cachedWriteTokens": 0,
+        "outputTokens": 47,
+        "thoughtTokens": 0
+      },
+      {
+        "totalTokens": 14672,
+        "inputTokens": 14636,
+        "cachedReadTokens": 14443,
+        "cachedWriteTokens": 0,
+        "outputTokens": 36,
+        "thoughtTokens": 0
+      },
+      {
+        "totalTokens": 14865,
+        "inputTokens": 14837,
+        "cachedReadTokens": 14633,
+        "cachedWriteTokens": 0,
+        "outputTokens": 28,
+        "thoughtTokens": 0
+      }
+    ],
+    "answer": "我只会按指定编号查询一次本机示例库。示例 · 城际铁路南站|站前集散与入口识别|华盛顿联合车站",
+    "reason": "end_turn"
+  },
+  {
+    "mode": "skill",
+    "task": 0,
+    "seconds": 21.1,
+    "usage": {
+      "input_tokens": 59174,
+      "cached_input_tokens": 53408,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 225,
+      "reasoning_output_tokens": 0
+    },
+    "answer": "本机执行服务不可用，无法核实这三个名称。",
+    "calls": [
+      [
+        "command_execution",
+        "failed",
+        -1
+      ],
+      [
+        "exec",
+        null,
+        null
+      ],
+      [
+        "command_execution",
+        "failed",
+        -1
+      ],
+      [
+        "exec",
+        null,
+        null
+      ],
+      [
+        "command_execution",
+        "failed",
+        null
+      ],
+      [
+        "exec",
+        null,
+        null
+      ]
+    ],
+    "errors": [],
+    "exit": 0
+  },
+  {
+    "mode": "skill",
+    "task": 1,
+    "seconds": 19.8,
+    "usage": {
+      "input_tokens": 59149,
+      "cached_input_tokens": 53392,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 215,
+      "reasoning_output_tokens": 0
+    },
+    "answer": "本机执行服务不可用，未能实测查询。",
+    "calls": [
+      [
+        "command_execution",
+        "failed",
+        -1
+      ],
+      [
+        "exec",
+        null,
+        null
+      ],
+      [
+        "command_execution",
+        "failed",
+        -1
+      ],
+      [
+        "exec",
+        null,
+        null
+      ],
+      [
+        "command_execution",
+        "failed",
+        null
+      ],
+      [
+        "exec",
+        null,
+        null
+      ]
+    ],
+    "errors": [],
+    "exit": 0
+  }
+]

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="130" viewBox="0 0 540 130">
+<defs><pattern id="a" width="6" height="5" patternUnits="userSpaceOnUse"><path stroke="#71998b" d="M0 0v5"/></pattern>
+<linearGradient id="fade"><stop stop-color="white" stop-opacity="0"/><stop stop-color="white" offset=".33"/><stop stop-color="white" offset=".78"/><stop stop-color="white" stop-opacity=".05" offset="1"/></linearGradient>
+<mask id="m"><rect width="540" height="130" fill="url(#fade)"/></mask></defs>
+<g mask="url(#m)" stroke="#71998b" fill="none" stroke-width=".85">
+<path opacity=".6" d="M-10 50 250 180M-10 10 250 140M25-20 325 130M105-20 405 130M185-20 485 130M265-20 565 130M345-20 645 130M425-20 725 130M-40 130 260-20M40 130 340-20M120 130 420-20M200 130 500-20M280 130 580-20M360 130 660-20M440 130 740-20"/>
+<path d="m85 84 202-101 195 97-202 101Z M150 87v-39L272-13l120 60v40l-122 61Z M150 48l120 60v40m0-40 122-61M150 66l120 60 122-61 M210 78l62-31 60 30m-60-30v-60"/>
+<path fill="url(#a)" d="m150 48 120 60v18L150 66Z M330 78l62-31v40l-62 31z"/>
+<path d="m272 20 60 30-62 31-60-30z M210 51v27m122-28v28m-62 3v27M150 87l-35 18 120 60 35-17M154 90l-36 17m40-15-36 17m40-15-36 17m40-15-36 17m40-15-36 17m40-15-36 17"/>
+</g></svg>
