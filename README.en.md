@@ -28,19 +28,6 @@ Consider a waterfront museum. You want visitors to see the entrance from the pla
 
 The goal is to reuse more of the work that goes into reading a precedent. The walkthrough demonstrates the workflow. Long-term reuse rates have yet to be measured.
 
-## How it compares
-
-The comparison follows tasks an architect might perform during a study. Links describe each product in its own terms. The table makes no assumptions about untested features or subscription tiers.
-
-| Task | A useful tool and its strengths | Where Case Atlas helps |
-| --- | --- | --- |
-| Find comparable buildings | [ArchEyes Precedent Finder](https://archeyes.com/precedent-finder/) filters by program, structure and site, with side-by-side comparisons | Keep the question, selection criteria and history of successive shortlists together |
-| Check a drawing | [Roark](https://roark.archi/plans/libraries) connects a drawing to photographs, authorship and sources | Record a sheet number, reading status and uncertainties, then retrieve those notes from another project |
-| Organize a visual collection | [Eagle](https://en.eagle.cool/blog/post/folders-or-tags) uses folders and tags to browse and search assets | Drop drawings into a folder tied to a project, topic, accepted case and drawing type |
-| Follow changes online | [Inoreader](https://www.inoreader.com/help/pro/web-feeds/should-i-use-web-feeds-or-track-changes) tracks new links and changes to a page area | Review new leads separately from changes to an existing source and decide whether a finding needs revision |
-
-The distinguishing workflow is the handoff between projects. Start with a museum question, check a hotel source, and file the resulting comparison in the museum project while retaining both source links.
-
 ## Quick start
 
 ### 1. Open the demo library
