@@ -6,7 +6,7 @@ import re
 import time
 from uuid import uuid4
 
-from . import workspace as ws
+from . import records
 
 
 CATEGORIES = ("公共建筑", "私人住宅", "集合住宅", "商业办公", "工业建筑", "城市与景观", "其他")
@@ -51,10 +51,9 @@ def _part(text):
 
 
 def store(studio, design, name, body, *, report=None):
-    from .service import save
     if design not in studio.designs or not re.fullmatch("[a-z0-9]+", design):
         raise ValueError("请指定有效项目")
-    name = ws.value({"name":name}, "name", 220, True)
+    name = records.value({"name":name}, "name", 220, True)
     ext = Path(name).suffix[1:].lower()
     if ext not in FORMATS or re.search(r'[\\/:*?"<>|\x00-\x1f]', name):
         raise ValueError("请检查文件名与格式，支持 PDF、TXT、MD、DOCX、XLSX、PPTX、DWG、DXF、SKP、RVT")
@@ -85,11 +84,10 @@ def store(studio, design, name, body, *, report=None):
     try:
         with target:
             target.write(body)
-        save(studio.registry, updated)
+        studio.commit_designs(updated)
     except Exception:
         path.unlink(missing_ok=True)
         raise
-    studio.designs = updated
     return token
 
 
@@ -129,7 +127,7 @@ def inventory(studio):
         designs.append(dict(g, category=category(g), files=files))
     images = []
     for p in studio.projects.values():
-        for c,s in ws.sources(p):
+        for c,s in records.sources(p):
             for m in s.get("media", []):
                 if not m.get("local") or not IMAGE_URL.fullmatch(m["url"]):
                     continue

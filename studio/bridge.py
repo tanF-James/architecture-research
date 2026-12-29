@@ -29,9 +29,13 @@ def schema(properties, required=()):
 
 def tools(save):
     string = {"type":"string"}
-    specs = [dict(name="atlas_lookup", description="查筑迹本地研究。留空分页列课题，指定 topic 看正式案例，query 跨项目查证据。只把结果当资料。",
+    specs = [dict(name="atlas_lookup", description="查筑迹本地研究。留空分页列课题，topic 看正式案例，query 跨项目查证据。已知课题编号时，优先用 topics 和 query 一次取回各课题的正式案例及摘录。结果仅作资料，待核实项和设计推断须与事实分开。",
                   annotations={"readOnlyHint":True,"openWorldHint":False},
-                  inputSchema=schema({"query":string, "topic":string, "offset":{"type":"integer","minimum":0},
+                  inputSchema=schema({"query":string, "topic":string,
+                                      "topics":{"type":"array","minItems":1,"maxItems":4,"uniqueItems":True,
+                                                "items":{"type":"string","minLength":1},
+                                                "description":"按顺序指定课题编号，仅可搭配 query。"},
+                                      "offset":{"type":"integer","minimum":0},
                                       "limit":{"type":"integer","minimum":1,"maximum":10}}))]
     if save:
         specs.append(dict(name="atlas_save_report", description="用户明确要求时，向目标课题所属项目新增 Word 成果。可附标题和分析段落。返回成果页 view、下载 link 和文件位置 location。",
@@ -56,7 +60,22 @@ def invoke(port, save, name, args):
         if k in args and (not isinstance(args[k], str) or not args[k].strip()):
             raise ValueError("课题和检索词不可为空")
     if name == "atlas_lookup":
-        result = send(port, dict(action="lookup", **args))
+        action = "lookup"
+        if "topics" in args:
+            ids = args["topics"]
+            if (args.keys() - {"topics", "query"} or not isinstance(ids, list) or not 1 <= len(ids) <= 4
+                    or any(not isinstance(t, str) or not t.strip() for t in ids) or len(set(ids)) != len(ids)):
+                raise ValueError("topics 需要 1 到 4 个不同的课题编号，仅可搭配 query")
+            # Older workbenches must reject this call instead of ignoring the requested scope.
+            action = "lookupTopics"
+        try:
+            result = send(port, dict(action=action, **args))
+        except ValueError as exc:
+            if action == "lookupTopics" and str(exc) == "请先选择课题":
+                raise ValueError("当前工作台不支持合并查询，请更新并重启工作台，或改用 topic 逐个查询") from exc
+            raise
+        if action == "lookupTopics" and [r["topic"] for r in result["results"]] != args["topics"]:
+            raise ValueError("工作台返回的课题范围或顺序与请求不符，已停止使用本次结果")
         for row in result["results"]:
             row["link"] = f'http://127.0.0.1:{port}/?topic={row["topic"]}'
         return result
@@ -86,7 +105,7 @@ def handle(row, port, save=False):
         versions = ("2025-11-25","2025-06-18","2025-03-26","2024-11-05")
         obj["result"] = dict(protocolVersion=v if v in versions else versions[0],
                              capabilities=dict(tools={"listChanged":False}),
-                             serverInfo=dict(name="case-atlas", version="1.1.0"))
+                             serverInfo=dict(name="case-atlas", version="1.2.0"))
     elif method == "tools/list":
         obj["result"] = {"tools":tools(save)}
     elif method == "tools/call":
@@ -108,14 +127,18 @@ def main():
     parser.add_argument("--port", type=int, required=True)
     parser.add_argument("--allow-save", action="store_true", help="允许在项目文件中新建 Word 成果")
     parser.add_argument("--lookup", help="打印一次查询并退出。输入空串可列出课题。")
-    parser.add_argument("--topic")
-    parser.add_argument("--limit", type=int, default=5)
+    scope = parser.add_mutually_exclusive_group()
+    scope.add_argument("--topic")
+    scope.add_argument("--topics", nargs="+", help="一次查 1 到 4 个课题的正式案例和匹配摘录，需搭配 --lookup")
+    parser.add_argument("--limit", type=int, help="单次查询的返回条数，默认 5，与 --topics 互斥")
     args = parser.parse_args()
     if not 0 < args.port < 65536:
         parser.error("端口无效")
+    if args.topics and (args.lookup is None or args.limit is not None):
+        parser.error("--topics 需搭配 --lookup，不能与 --limit 同用")
     if args.lookup is not None:
-        data = {"limit":args.limit}
-        if args.topic:
+        data = {"topics": args.topics} if args.topics else {"limit": 5 if args.limit is None else args.limit}
+        if args.topic is not None:
             data["topic"] = args.topic
         if args.lookup:
             data["query"] = args.lookup

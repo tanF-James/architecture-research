@@ -89,10 +89,3 @@ function bindImagePicker(form){
   return images;
  };
 }
-
-// See local_images.receive. The browser streams the File parts without base64 encoding.
-function imageBody(payload,images){
- const fields=images.map(({caption,kind,file})=>({caption,kind,size:file.size}));
- return new Blob([JSON.stringify({...payload,images:fields})+"\n",...images.map(m=>m.file)],
-  {type:"application/octet-stream"});
-}

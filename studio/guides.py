@@ -2,13 +2,13 @@
 import json
 from pathlib import Path
 
-from . import publishers
+from . import catalog
 
 
 BRIEFS = Path(__file__).with_name("briefs")
 # Freshly seeded cases can share media dictionaries with the index.
 PLATE_LINKS = {(a["url"], m["id"]): (m["url"], m["preview"])
-               for a in publishers.INDEX for m in a["media"]}
+               for a in catalog.INDEX for m in a["media"]}
 # Existing showcases have random IDs. Match the original commission and question
 # from showcase.seed, then require the two saved publication records as well.
 TOPICS = {
@@ -26,7 +26,7 @@ def _text(row, field):
 
 
 def _case(p, row):
-    article = publishers.BY_URL[row["source"]]
+    article = catalog.BY_URL[row["source"]]
     primary = article.get("paired", article["url"])
     case, = [c for c in p["cases"] if c["id"] in p["library"] and not c["parent"]
              and c["origin"] == "索引"
@@ -37,7 +37,7 @@ def _case(p, row):
     for item in row["plates"]:
         (source, media), = [(s, m) for s in case["sources"] for m in s.get("media", [])
                             if m["id"] == item["id"]]
-        publication = publishers.BY_URL[source["url"]]
+        publication = catalog.BY_URL[source["url"]]
         if (publication.get("paired", publication["url"]) != primary
                 or PLATE_LINKS[source["url"], media["id"]] != (media["url"], media["preview"])):
             raise ValueError("plate")

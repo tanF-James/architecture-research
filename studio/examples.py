@@ -43,15 +43,14 @@ STUDIES = [
 
 def install(studio):
     """Add only absent examples. Never reset user edits or re-add dismissed cases."""
-    from .service import save
     sources = json.loads((ASSETS / "sources.json").read_text("utf8"))
     for key, title, category, kind, brief, topic, question, ref, city, caption, credit, exercise in STUDIES:
         gid = "atlas" + key
         if gid in studio.designs and studio.designs[gid].get("exampleReady"):
             continue
         if gid not in studio.designs:
-            studio.designs[gid] = dict(id=gid, name="示例 · "+title, kind=kind, brief=brief, category=category)
-            save(studio.registry, studio.designs)
+            group = dict(id=gid, name="示例 · "+title, kind=kind, brief=brief, category=category)
+            studio.commit_designs({**studio.designs, gid: group})
         rows = [(key+".jpg", "实景", caption)]
         if key == "robie":
             rows += [("plan.png", "平面", "二层平面 · HABS 1962 · 2/10"),
@@ -80,5 +79,4 @@ def install(studio):
                     f"{exercise}\n\n建议交付\n一张标有出处的分析草图，一段可迁移的做法和一条待核实的问题。"
                     f"\n\n图件来源　{credit}\n{links}")
             portfolio.store(studio, gid, title+" · 调研提纲.txt", text.encode("utf-8"))
-        studio.designs[gid]["exampleReady"] = True
-        save(studio.registry, studio.designs)
+        studio.commit_designs({**studio.designs, gid: dict(studio.designs[gid], exampleReady=True)})

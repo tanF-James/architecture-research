@@ -4,7 +4,8 @@ import json
 import re
 from uuid import uuid4
 
-from . import plates, workspace as ws
+from . import records
+from .media import KINDS
 
 
 MIB = 1024 * 1024
@@ -47,12 +48,12 @@ def receive(stream, size):
         raise ValueError("图片合计不能超过 60 MB")
     files = []
     for row in rows:
-        if not isinstance(row, dict) or row.get("kind") not in plates.KINDS:
+        if not isinstance(row, dict) or row.get("kind") not in KINDS:
             raise ValueError("请选择图件类型")
         n = row.get("size")
         if type(n) is not int or not 0 < n <= min(20 * MIB, remaining):
             raise ValueError("图片为空、传输不完整或单张超过 20 MB")
-        caption = ws.value(row, "caption", 240, True)
+        caption = records.value(row, "caption", 240, True)
         body = stream.read(n)
         if len(body) != n:
             raise ValueError("图片传输不完整，请重试")
@@ -97,7 +98,7 @@ def read(studio, url):
     with studio.lock:
         project = studio.projects.get(pid)
         if not project or not any(m.get("local") and m["url"] == url
-                                  for _, s in ws.sources(project) for m in s.get("media", [])):
+                                  for _, s in records.sources(project) for m in s.get("media", [])):
             return None
     folder = studio.root / pid / "images"
     path = folder / f"{token}.{ext}"

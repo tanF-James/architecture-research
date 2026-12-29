@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "case-atlas": {
+      "type": "stdio",
+      "command": "python",
+      "args": ["-X", "utf8", "-B", "studio/bridge.py", "--port", "8786"]
+    }
+  }
+}

@@ -111,6 +111,6 @@ class LocalImages(unittest.TestCase):
             self.server.studio.action(dict(project=self.pid, action="add", name="空", images=[{}]))
 
     def test_failed_save_leaves_no_orphans(self):
-        with patch("studio.service.save", side_effect=ValueError("模拟写入失败")):
+        with patch.object(self.server.studio.store, "save_topic", side_effect=ValueError("模拟写入失败")):
             self.assertEqual(400, self.upload(("图", "剖面", PNG))[0])
         self.assertFalse(list((self.folder / "images").glob("*")))

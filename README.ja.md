@@ -4,7 +4,7 @@
 
 **資料はプロジェクトごとに整理し、探すときは設計上の問いから。** 筑迹は、竣工写真、平面図・断面図、出典、図面を読み解いたメモ、報告書を手元のパソコンで管理するツールです。新しい計画でも、過去に調べた根拠に立ち返ることができます。
 
-[使い始める](#使い始める) · [主な機能](#主な機能) · [Codexとの連携](#codexとの連携) · [システム構成](#システム構成) · [開発に参加する](#開発に参加する) · [操作ガイド（中国語）](GUIDE.zh-CN.md)
+[使い始める](#使い始める) · [主な機能](#主な機能) · [DeepSeek Harness との連携](#deepseek-harness-との連携) · [Codexとの連携](#codexとの連携) · [システム構成](#システム構成) · [開発に参加する](#開発に参加する) · [操作ガイド（中国語）](GUIDE.zh-CN.md)
 
 **[Windows x64 版をダウンロード · 1.2.0](https://github.com/tanF-James/architecture-research/releases/download/v1.2.0/CaseAtlas-Setup-1.2.0-x64.exe)**　·　[SHA-256](https://github.com/tanF-James/architecture-research/releases/download/v1.2.0/CaseAtlas-Setup-1.2.0-x64.sha256)　·　[リリースノート](https://github.com/tanF-James/architecture-research/releases/tag/v1.2.0)　·　[MIT](LICENSE)
 
@@ -138,6 +138,10 @@ python -X utf8 -B -m studio --demo
 
 「比較研究」では最大6件を並べて比較できます。「成果物を作成」ではテーマをまたいで1〜12件を選び、調査報告書、事例比較、図版集を作成します。編集には Word、オフライン閲覧や印刷には単一の HTML が便利です。テンプレートは既存の記録を整理し、設計上の考察は調査者や Codex が追加できます。[出力形式と出典管理（中国語）](docs/deliverables.md)
 
+## DeepSeek Harness との連携
+
+ワークベンチを起動し、リポジトリのルートで `python -X utf8 -B -m studio.connect --port 8786 --deepseek-account --check` を実行します。ローカル接続の設定と、ヘッドレスモードでログイン済みの DeepSeek アカウントを使うための設定が別々に生成されます。接続テストは資料の読み取りだけを行い、モデルを呼び出しません。Word で保存する場合は `--allow-save` を追加します。デスクトップ版、Web 版、API キーについては[設定方法と比較結果（中国語）](docs/agent-clients.md)をご覧ください。
+
 ## Codexとの連携
 
 任意で利用できます。[調査スキル（Skill）](.agents/skills/atlas-research/SKILL.md)が出典の確認と保存先の選び方を示し、[モデルコンテキストプロトコル（Model Context Protocol、MCP）サーバー](studio/bridge.py)が検索と保存の操作を提供します。
@@ -153,6 +157,7 @@ codex mcp get case-atlas --json
 
 - 個人用のポートは `8784` です。読み取り専用なら `--allow-save` を省きます。接続先は設定したポートで決まり、ブラウザーのタブを切り替えても変わりません。
 - このリポジトリで Codex の新規会話を開き、「`$atlas-research` で 滨水博物馆 と 湖滨宾馆 から動線を記録した事例を1件ずつ探し、まずは出典だけを示してください」と依頼します。確認後、「この2件の比較を 滨水博物馆 / 前广场与入馆 に Word 形式で保存し、成果ページとローカルパスを教えてください」と続けます。
+- テーマの ID が分かっていれば、`atlas_lookup` に `topics` と `query` を指定し、一度に最大 4 件のテーマを比較できます。テーマごとに登録済みの事例と抜粋を返し、該当する抜粋がないテーマも残ります。[検索例（中国語）](docs/codex-connection.md#一次核对多个课题)
 - `atlas_lookup` はテーマ、事例ID、根拠の抜粋などを返します。`atlas_save_report` は対象案件に Word を新規保存し、`view`、`location`、`link` を返します。途中で通信が切れた場合は、再実行する前に「成果物」を確認します。連携解除は `codex mcp remove case-atlas` です。
 - 新しい候補を探すときは[ウェブ調査と定期実行](docs/codex-research.md)を参照してください。採用は利用者が決めます。[接続方式とトークン使用量の検証記録](docs/codex-connection.md)もあります。いずれも中国語です。
 
@@ -171,12 +176,16 @@ flowchart LR
     S -.-> X["任意の建築専門サイトとモデル"]
 ```
 
+[依存関係図、各層の役割と検証方法（中国語）](docs/architecture.md)
+
 | 機能 | 主なコード | 役割 |
 | --- | --- | --- |
-| 画面とサービス | [static](studio/static/) · [__main__.py](studio/__main__.py) · [service.py](studio/service.py) | HTML、CSS、JavaScript とループバック上のサービス。書き込みを調整 |
-| 発見と更新確認 | [discovery.py](studio/discovery.py) · [plates.py](studio/plates.py) · [monitor.py](monitor.py) | 検索語の整理、図版のキャプションと出典の取得、本文の定期確認 |
+| 画面とローカル API | [static/client.js](studio/static/client.js) · [http_api.py](studio/http_api.py) | ブラウザーからの要求、ファイル転送、ローカル HTTP 要求の検証 |
+| サービスとバックグラウンド処理 | [service.py](studio/service.py) · [jobs.py](studio/jobs.py) | テーマの編集、ウェブ検索、出典の定期確認を調整 |
+| 保存とプロジェクトファイル | [storage.py](studio/storage.py) · [portfolio.py](studio/portfolio.py) | テーマとプロジェクトの読み書き、ファイルと出典の登録 |
+| 発見と更新確認 | [matching.py](studio/matching.py) · [discovery.py](studio/discovery.py) · [plates.py](studio/plates.py) · [monitor.py](monitor.py) | 検索語の整理、図版のキャプションと出典の取得、本文の定期確認 |
 | 過去の研究の検索 | [memory.py](studio/memory.py) · [workbench.py](studio/workbench.py) | 手元の語彙、同義語、句の一致から記録を検索。表題だけが一致した資料は要確認 |
-| ファイルと成果物 | [folder_sync.py](studio/folder_sync.py) · [portfolio.py](studio/portfolio.py) · [deliverables.py](studio/deliverables.py) | ファイルの安定性と所属を確認し、Word または HTML を作成 |
+| ファイルと成果物 | [folder_sync.py](studio/folder_sync.py) · [deliverables.py](studio/deliverables.py) | ファイルの安定性と所属を確認し、Word または HTML を作成 |
 | 任意のモデル | [models.py](studio/models.py) | ローカルの Ollama または OpenAI を設定し、検索語の提案や本文の要約に利用 |
 
 **バックアップ。** `designs.json` は案件とファイルの登録情報を保持します。テーマ別の `project.json`、`images/`、SQLite の履歴には研究記録、図版、本文の変化が残ります。起動した端末で Ctrl+C を押してサービスを止め、データディレクトリ全体をコピーします。ブラウザーを閉じてもサービスは動き続けます。登録済みの原本は名前を変えずに保管してください。

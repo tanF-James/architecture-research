@@ -36,6 +36,25 @@ codex mcp add case-atlas -- $python -X utf8 -B $bridge --port 8786
 
 使用安装版内置的 Python 时，命令路径为 `%LOCALAPPDATA%\Programs\CaseAtlas\runtime\python.exe`，参数为 `-X utf8 -B -m studio.bridge --port 8788`。若安装时沿用旧资料库，端口改用 8786。需要保存功能时，在桥接程序参数末尾加入 `--allow-save`，重新加载连接。移除长期连接可用 `codex mcp remove case-atlas`。
 
+## 一次核对多个课题
+
+用 `atlas_lookup` 列出课题后，已知编号时将 `topics` 和 `query` 一起传入。下面的占位编号应替换为本机实际返回的值。也可以只传 `topics` 查看各课题的正式案例。
+
+```json
+{"topics":["博物馆课题编号","宾馆课题编号"],"query":"前庭 落客 门厅 入口广场 开敞"}
+```
+
+在 PowerShell 中直接核对相同结果，无需调用模型。
+
+```powershell
+python -X utf8 -B -m studio.bridge --port 8786 --lookup "前庭 落客 门厅 入口广场 开敞" --topics "博物馆课题编号" "宾馆课题编号"
+```
+
+- 一次传入 1 至 4 个不同编号。`topics` 只与 `query` 同用，不与 `topic`、`offset` 或 `limit` 混用。编号有误时整次查询失败，不会放宽到其他项目。
+- 各课题单独排序，结果按传入顺序排列。每项列出问题、正式案例总数 `saved`、前 30 个正式案例和课题链接。提供 `query` 时另附最多 3 条摘录。没有命中也保留课题，返回空的 `evidence`。
+- 摘录可能是课题标题、资料题名、个人判断或待读图记录。只有各案资料都能支持的结论才可写成共同点。用 `items` 保存时，每条都要保留所属课题与正式案例的编号。
+- 使用此前的安装版时，可继续按 `topic` 逐个查询。启用合并查询需同时更新工作台与桥接程序，并重新打开客户端会话。[两端的实测记录](agent-clients.md#双端实测)列出了同一对课题的结果。
+
 | 工具 | 作用 | 边界 |
 |---|---|---|
 | `atlas_lookup` | 无参数分页列课题，传入 `topic` 看正式案例，传入 `query` 跨项目查证据 | 每轮默认 5 条，最多 10 条课题。按编号看课题时显示前 30 案。每个命中最多 3 段证据，每段最多 150 字加省略号，图片不进入对话 |

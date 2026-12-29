@@ -138,10 +138,8 @@ async function submitReport(values){
   say(ui("已保存到「")+result.project+ui("」的项目成果"));
   return;
  }
- const response=await fetch("/api",{method:"POST",headers:{"Content-Type":"application/json","X-Studio":"1"},body:JSON.stringify(data)});
- if(!response.ok)throw Error((await response.json()).error);
- const file=response.headers.get("Content-Disposition")?.split("''")[1];
- const a=document.createElement("a");a.href=URL.createObjectURL(await response.blob());
- a.download=file?decodeURIComponent(file):ui("筑迹研究成果.")+format;a.click();
+ const {name,blob}=await api(data);
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);
+ a.download=name||ui("筑迹研究成果.")+format;a.click();
  setTimeout(()=>URL.revokeObjectURL(a.href),60000);dialog.close();say(ui("已生成")+" "+a.download);
 }

@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from datetime import datetime
 import re
 
-from . import workspace as ws
+from . import records
 from .report_docx import Word
 from .report_html import Html
 from .report_media import Images
@@ -65,7 +65,7 @@ def _select(studio, data):
         cid = item.get("case")
         if not isinstance(cid, str) or not cid or cid not in p["library"]:
             raise ValueError("请选择对应课题正式库中的案例")
-        case = ws.find(p, cid)
+        case = records.find(p, cid)
         if case.get("parent") or case.get("shelved"):
             raise ValueError("案例已合并或移除，请重新选择正式案例")
         key = p["id"], cid
@@ -79,7 +79,7 @@ def _select(studio, data):
 def _url(value):
     if isinstance(value, str) and value:
         try:
-            ws.link(value)
+            records.link(value)
             return value
         except ValueError:
             pass
@@ -271,14 +271,14 @@ def build(studio, data) -> tuple[str, str, bytes]:
     if not isinstance(fmt, str) or fmt not in FORMATS:
         raise ValueError("请选择 HTML 或 DOCX 格式")
     items = _select(studio, data)
-    query = ws.value(data, "query", 800)
+    query = records.value(data, "query", 800)
     stamp = datetime.now().strftime("%Y.%m.%d")
-    title = ws.value(data, "title", 70) or TITLES[template]
+    title = records.value(data, "title", 70) or TITLES[template]
     sections = data.get("analysis", [])
     if not isinstance(sections, list) or len(sections) > 6 or any(
             not isinstance(s, dict) or set(s) != {"heading","text"} for s in sections):
         raise ValueError("分析最多 6 节，每节需填写标题和正文")
-    analysis = [(ws.value(s, "heading", 52, True), ws.value(s, "text", 500, True)) for s in sections]
+    analysis = [(records.value(s, "heading", 52, True), records.value(s, "text", 500, True)) for s in sections]
     out = FORMATS[fmt](template, title)
     _publish(out, template, items, query, Images(studio.root), stamp, title, analysis)
     return f"筑迹-{TITLES[template]}-{stamp}.{fmt}", out.mime, out.finish()

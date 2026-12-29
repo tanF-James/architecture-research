@@ -7,6 +7,7 @@ from urllib.parse import parse_qs, urlsplit
 
 from studio.codex import brief
 from studio.service import Studio
+from studio.sync import deliver
 
 
 class CodexBriefTest(unittest.TestCase):
@@ -22,6 +23,19 @@ class CodexBriefTest(unittest.TestCase):
             with self.subTest(key=key), self.assertRaises(ValueError):
                 brief(root, 8786, key)
         self.assertFalse(root.exists())
+
+    def test_writer_brief_and_sync_reject_a_misfiled_topic(self):
+        pid = "0123456789abcdef"
+        folder = self.root / pid
+        folder.mkdir()
+        path = folder / "project.json"
+        raw = b'{"id":"fedcba9876543210"}'
+        path.write_bytes(raw)
+        for reader, args in ((Studio, ()), (brief, (8786, pid)), (deliver, (pid, {}))):
+            with self.subTest(reader=reader.__name__), self.assertRaisesRegex(ValueError, "目录与编号"):
+                reader(self.root, *args)
+        self.assertEqual(path.read_bytes(), raw)
+        self.assertFalse((self.root / "codex-inbox").exists())
 
     def test_links_match_current_topic_without_writing_or_copying_notes(self):
         app = Studio(self.root, showcase=True)

@@ -1,9 +1,7 @@
 """Search the user's own studies. All matching and ranking is local."""
 import re
 
-from . import batches
-from . import discovery as d
-from . import workspace as ws
+from . import batches, matching, records
 
 
 UNFILED = "unfiled"
@@ -11,8 +9,8 @@ DEMO = "sample"
 
 
 def design(data):
-    return dict(id=ws.uid(), name=ws.value(data, "name", 64, True),
-                kind=ws.value(data, "kind", 60), brief=ws.value(data, "brief", 800))
+    return dict(id=records.uid(), name=records.value(data, "name", 64, True),
+                kind=records.value(data, "kind", 60), brief=records.value(data, "brief", 800))
 
 
 def default_designs():
@@ -185,14 +183,14 @@ _EXTRA = {
     "首层": ("一层", "地面层", "底层", "1f", "ground floor"),
     "详图": ("节点图", "大样", "构造图", "details", "detail"),
 }
-_TYPES = set(d._TYPES) | {"车站", "养老院"}
+_TYPES = set(matching.TYPES) | {"车站", "养老院"}
 # Weak terms help rank an already relevant entry. They must not turn an
 # unrelated question containing e.g. “入口” into every entrance in the archive.
 _GENERAL = {"入口", "动线", "到达", "分流", "平面", "剖面", "总图", "详图", "结构", "立面",
             "共享空间", "改造", "结构保留", "首层"}
 _PLACES = {"门厅", "入口广场", "楼梯", "连廊", "庭院", "中庭", "屋顶"}
-_PATTERNS = {**d._PATTERNS, **{
-    term: re.compile("|".join(d._pattern(alias) for alias in (term, *d._VOCAB.get(term, ()), *aliases)
+_PATTERNS = {**matching.PATTERNS, **{
+    term: re.compile("|".join(matching.pattern(alias) for alias in (term, *matching.VOCAB.get(term, ()), *aliases)
                               if alias != "通透"))
     for term, aliases in _EXTRA.items()
 }}
@@ -234,13 +232,13 @@ def _concepts(text, terms):
 
 
 def _words(text):
-    return d._local_words(_FILLER.sub(" ", text)) | set(_DRAWING_NO.findall(text))
+    return matching.local_words(_FILLER.sub(" ", text)) | set(_DRAWING_NO.findall(text))
 
 
 def _query(q):
-    value = d._normalize(q)
+    value = matching.normalize(q)
     tags = set(_concepts(value, _PATTERNS))
-    if not tags.intersection(_TYPES) and d.clinical_context(tags):
+    if not tags.intersection(_TYPES) and matching.clinical_context(tags):
         tags.add("医院")
     # Keep unfamiliar names, materials and drawing numbers as literal anchors.
     # Remove all overlapping aliases together (e.g. 入口 and 独立入口).
@@ -259,7 +257,7 @@ def passage(body, query):
     value = body.casefold()
     first = next((value.find(w) for w in words if w in value), -1)
     if first < 0:
-        value = d._normalize(body)
+        value = matching.normalize(body)
         first = next((value.find(w) for w in words if w in value), 0)
     start = max(first - 52, 0)
     return ("…" if start else "") + body[start:start+190] + ("…" if start+190 < len(body) else "")
@@ -269,7 +267,7 @@ def _score(row, query, head, categories):
     q, tags, words, unknown = query
     key, body = row["key"], row["text"]
     title = key == "topic"
-    value = d._normalize(body)
+    value = matching.normalize(body)
     text = value + " " + head if title else value
     concepts = _concepts(text, tags)
     matched = set(concepts)
@@ -277,7 +275,7 @@ def _score(row, query, head, categories):
     strong = methods - _GENERAL
     exact = words & _words(text)
     other = exact & unknown
-    phrase = bool((tags or words) and q in text and (not q.isascii() or re.search(d._pattern(q), text)))
+    phrase = bool((tags or words) and q in text and (not q.isascii() or re.search(matching.pattern(q), text)))
     # A place name or rare construction term can be sufficient even if the
     # controlled vocabulary has never seen it. Ignore one stray pair of
     # characters unless the user asked for that short term on its own.
@@ -326,15 +324,15 @@ def _score(row, query, head, categories):
 
 def _hit(p, bucket, query):
     _, tags, _, _ = query
-    head = d._normalize([bucket["name"], bucket.get("kind", "")])
-    categories = set(_concepts(d._normalize(bucket.get("kind")), _TYPES)) or set(_concepts(head, _TYPES))
+    head = matching.normalize([bucket["name"], bucket.get("kind", "")])
+    categories = set(_concepts(matching.normalize(bucket.get("kind")), _TYPES)) or set(_concepts(head, _TYPES))
     if not categories:
-        categories = set(_concepts(d._normalize([p["name"], p["question"]]), _TYPES))
+        categories = set(_concepts(matching.normalize([p["name"], p["question"]]), _TYPES))
     scored = [item for row in _records(p) if (item := _score(row, query, head, categories))]
     if not scored:
         return
     scored.sort(key=lambda item: (-item[0], not item[2].get("source")))
-    if d.clinical_context(tags) and not any(terms & _CLINICAL for _, terms, _ in scored):
+    if matching.clinical_context(tags) and not any(terms & _CLINICAL for _, terms, _ in scored):
         return
     # Keep at least one substantive case excerpt even when several questions
     # or open issues match more terms. Repeated captions do not add weight.
@@ -361,7 +359,7 @@ def _hit(p, bucket, query):
 
 
 def recall(projects, designs, data):
-    query = _query(ws.value(data, "query", 800, True))
+    query = _query(records.value(data, "query", 800, True))
     if not query[1] and not query[2]:
         return []
     hits = []

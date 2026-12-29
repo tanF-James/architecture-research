@@ -7,7 +7,7 @@ import re
 from time import time, time_ns
 from urllib.parse import urlsplit
 
-from . import plates, publishers, workspace as ws
+from . import catalog, media, workspace as ws
 
 MAX_BYTES = 2 * 1024 * 1024
 
@@ -25,23 +25,23 @@ def read(path):
 
 def article(raw):
     url = ws.link(ws.value(raw, "url", 1800, True))
-    if not plates.article(url):
+    if not media.article(url):
         raise ValueError("仅接收 ArchDaily、谷德和有方的项目原文")
-    return publishers.article_key(url)
+    return catalog.article_key(url)
 
 
 def drawing(raw, url):
     if not isinstance(raw, dict):
         raise ValueError("图件应包含原图出处、预览和图题")
-    site = plates.site(url)
+    site = media.site(url)
     target = ws.value(raw, "url", 2200, True)
     preview = ws.value(raw, "preview", 1800, True)
-    gallery = (site == "ArchDaily" and plates.site(target) == site and
+    gallery = (site == "ArchDaily" and media.site(target) == site and
                urlsplit(target).path.startswith(urlsplit(url).path + "/"))
-    if not plates.safe_image(preview, site) or not (gallery or plates.safe_image(target, site)):
+    if not media.safe_image(preview, site) or not (gallery or media.safe_image(target, site)):
         raise ValueError(f"{site} 图件和原文来源不匹配")
     kind = ws.value(raw, "kind", 16, True)
-    if kind not in plates.KINDS:
+    if kind not in media.KINDS:
         raise ValueError("图件类型无效")
     return dict(id=sha256(target.encode()).hexdigest()[:16], kind=kind, preview=preview,
                 url=target, caption=ws.value(raw, "caption", 180, True),
@@ -55,7 +55,7 @@ def check_target(p, batch):
         raise ValueError("课题问题已变更，请重新核对")
 
 
-def validate(p, batch, collect=False):
+def validate(p, batch, *, inspect_article=None):
     check_target(p, batch)
     required = batch.get("required", "")
     if required not in ("", "平面", "剖面", "总图", "实景"):
@@ -74,15 +74,15 @@ def validate(p, batch, collect=False):
         url = article(row)
         name = ws.value(row, "name", 200, True)
         items = row.get("media")
-        if not items and collect:
-            items, error = publishers.inspect(url)
+        if not items and inspect_article is not None:
+            items, error = inspect_article(url)
             if error:
                 clean["errors"].append(f"{name[:60]} · {error[:150]}")
                 continue
         if not isinstance(items, list) or not 1 <= len(items) <= 36:
             raise ValueError(f"{name} 需提供 1 至 36 张图件或使用 --collect 读取原文")
-        media = {m["id"]: m for m in (drawing(item, url) for item in items)}
-        kinds = {m["kind"] for m in media.values()}
+        drawings = {m["id"]: m for m in (drawing(item, url) for item in items)}
+        kinds = {m["kind"] for m in drawings.values()}
         if required and not {required, "实景"} <= kinds:
             clean["errors"].append(f"{name[:60]} · 缺少实景或{required}，未加入候选")
             continue
@@ -90,7 +90,7 @@ def validate(p, batch, collect=False):
                                    architect=ws.value(row, "architect"),
                                    year=ws.value(row, "year", 24), url=url,
                                    reason=ws.value(row, "reason", 480, True),
-                                   media=list(media.values())))
+                                   media=list(drawings.values())))
     clean["errors"] = clean["errors"][:12]
     return clean
 
@@ -114,7 +114,7 @@ def merge(p, batch, rid):
                 run["skipped"] += 1
                 run["errors"].append(item["name"][:60] + " · 疑似同案不同报道，需人工核对")
                 continue
-            case = ws.add(result, dict(item, label=plates.site(url) + " · 项目原文",
+            case = ws.add(result, dict(item, label=media.site(url) + " · 项目原文",
                                       kind="检索线索"), "联网")
             case.update(codex=True, professional=True, reason=item["reason"],
                         discovered=run["at"])

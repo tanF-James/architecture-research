@@ -5,8 +5,8 @@ from io import BytesIO
 import re
 from zipfile import ZipFile, ZIP_DEFLATED
 
-from .workspace import find
-from .plates import KINDS
+from .records import find
+from .media import KINDS
 
 
 def clean(text):

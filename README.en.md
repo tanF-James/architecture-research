@@ -4,7 +4,7 @@
 
 **Organize evidence by project. Find it again by design question.** Case Atlas (筑迹) keeps photographs, drawings, sources, reading notes and reports together on your computer. Start a new commission with the evidence you already collected.
 
-[Quick start](#quick-start) · [Features](#features) · [Connect Codex](#connect-codex) · [Architecture](#architecture) · [Contribute](#contribute) · [Detailed guide in Chinese](GUIDE.zh-CN.md)
+[Quick start](#quick-start) · [Features](#features) · [Connect DeepSeek Harness](#connect-deepseek-harness) · [Connect Codex](#connect-codex) · [Architecture](#architecture) · [Contribute](#contribute) · [Detailed guide in Chinese](GUIDE.zh-CN.md)
 
 **[Download for Windows x64 · 1.2.0](https://github.com/tanF-James/architecture-research/releases/download/v1.2.0/CaseAtlas-Setup-1.2.0-x64.exe)**　·　[SHA-256](https://github.com/tanF-James/architecture-research/releases/download/v1.2.0/CaseAtlas-Setup-1.2.0-x64.sha256)　·　[Release notes](https://github.com/tanF-James/architecture-research/releases/tag/v1.2.0)　·　[MIT](LICENSE)
 
@@ -138,6 +138,10 @@ While running online, the service can repeat a search weekly and check a registe
 
 Compare displays up to six cases side by side. The output picker accepts 1–12 cases across topics for a study report, comparison or drawing atlas. Choose editable Word or a self-contained HTML page for offline reading and printing. Templates assemble recorded facts and notes. A researcher or Codex can supply additional analysis. [Output specification in Chinese](docs/deliverables.md)
 
+## Connect DeepSeek Harness
+
+With the workbench running, run `python -X utf8 -B -m studio.connect --port 8786 --deepseek-account --check` at the repository root. This generates a local connection file and a separate patch for a signed-in DeepSeek account in headless mode. The check queries the library without calling a model. Add `--allow-save` to enable Word reports. See the [client setup guide and comparison in Chinese](docs/agent-clients.md) for desktop, web and API key options.
+
 ## Connect Codex
 
 The optional [research skill](.agents/skills/atlas-research/SKILL.md) describes how to verify evidence and select the correct destination. A local [Model Context Protocol (MCP) server](studio/bridge.py) exposes lookup and save tools.
@@ -153,6 +157,7 @@ codex mcp get case-atlas --json
 
 - Use `8784` for the personal library. Omit `--allow-save` for read-only access. The configured port determines the library, regardless of the browser tab in front.
 - Start a new Codex conversation in this checkout. Try “Use `$atlas-research` to find one case with circulation notes from 滨水博物馆 and one from 湖滨宾馆. Show sources first and wait before saving.” Then ask “Compare the two cases and save a Word report to 滨水博物馆 / 前广场与入馆. Give me the report page and local path.”
+- When you know the topic IDs, pass `topics` and `query` to `atlas_lookup` to compare up to four topics in one request. Each topic retains its own list of saved cases, even when no excerpt matches. [Query examples in Chinese](docs/codex-connection.md#一次核对多个课题)
 - `atlas_lookup` returns topic IDs, case IDs or snippets. `atlas_save_report` creates a Word file in the target project and returns `view`, `location` and `link`. If the response is interrupted, check Project reports before retrying. Remove the connection with `codex mcp remove case-atlas`.
 - For new leads, see the [web research and scheduling guide](docs/codex-research.md). Users decide which candidates to admit. See the [connection and token measurements](docs/codex-connection.md) for experiment conditions. Both notes are in Chinese.
 
@@ -171,12 +176,16 @@ flowchart LR
     S -.-> X["Optional publishers and model services"]
 ```
 
+[Dependency map, layer boundaries and checks (in Chinese)](docs/architecture.md)
+
 | Component | Entry points | Responsibility |
 | --- | --- | --- |
-| Interface and service | [static](studio/static/) · [__main__.py](studio/__main__.py) · [service.py](studio/service.py) | Plain HTML, CSS and JavaScript, a loopback server and coordinated writes |
-| Discovery and monitoring | [discovery.py](studio/discovery.py) · [plates.py](studio/plates.py) · [monitor.py](monitor.py) | Search terms, caption parsing, attribution and periodic text checks |
+| Interface and local API | [static/client.js](studio/static/client.js) · [http_api.py](studio/http_api.py) | Browser requests, file transfers and loopback HTTP validation |
+| Service and background jobs | [service.py](studio/service.py) · [jobs.py](studio/jobs.py) | Coordinate edits, online searches and scheduled source checks |
+| Storage and project files | [storage.py](studio/storage.py) · [portfolio.py](studio/portfolio.py) | Read and write topics and project records, register files and their sources |
+| Discovery and monitoring | [matching.py](studio/matching.py) · [discovery.py](studio/discovery.py) · [plates.py](studio/plates.py) · [monitor.py](monitor.py) | Search terms, caption parsing, attribution and periodic text checks |
 | Retrieval | [memory.py](studio/memory.py) · [workbench.py](studio/workbench.py) | Local vocabulary, synonyms and phrase matching with links to records. Title-only hits need review |
-| Files and publishing | [folder_sync.py](studio/folder_sync.py) · [portfolio.py](studio/portfolio.py) · [deliverables.py](studio/deliverables.py) | Import stable files, associate them with projects, generate Word or HTML |
+| Files and publishing | [folder_sync.py](studio/folder_sync.py) · [deliverables.py](studio/deliverables.py) | Import stable files, associate them with projects, generate Word or HTML |
 | Optional models | [models.py](studio/models.py) | Configure local Ollama or OpenAI to suggest queries and summarize text evidence |
 
 **Backup.** `designs.json` holds project and file registrations. Topic directories hold `project.json`, `images/` and SQLite history. Stop the service with Ctrl+C in the launching terminal and copy the entire data directory. Closing the browser leaves the service running. Keep registered filenames intact.

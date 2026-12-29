@@ -13,7 +13,8 @@ from typing import NamedTuple
 from uuid import uuid4
 from zlib import crc32
 
-from . import local_images, plates, workspace as ws
+from . import local_images, workspace as ws
+from .media import KINDS
 
 
 _ROOT = "图件投放"
@@ -309,7 +310,7 @@ class _Scan:
                             return
                         self.report["cases"] += 1
                         try:
-                            kinds = list(self.folders(case, dict.fromkeys(plates.KINDS), kinds=True))
+                            kinds = list(self.folders(case, dict.fromkeys(KINDS), kinds=True))
                             if not prepare:
                                 self.collect(gid, pid, cid, kinds)
                         except (ValueError, OSError) as exc:

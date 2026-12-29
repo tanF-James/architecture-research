@@ -53,6 +53,48 @@ class WorkbenchIntegration(unittest.TestCase):
             self.app.action(dict(req,items=[dict(topic=items[0]["topic"],case="bad")]))
         self.assertEqual(2,len(self.app.designs["atlasrobie"]["files"]))
 
+    def test_paired_lookup_matches_four_single_reads_in_one_request(self):
+        ids = [self.topics[key]["topic"] for key in ("atlasrobie", "atlasglass")]
+        query = "住宅"
+        with patch.object(bridge, "send", side_effect=lambda port, data: self.app.action(data)) as send:
+            paired = bridge.invoke(8786, False, "atlas_lookup", dict(topics=ids, query=query))
+            send.assert_called_once_with(8786, dict(action="lookupTopics", topics=ids, query=query))
+            self.assertEqual([r["topic"] for r in paired["results"]], ids)
+            for row in paired["results"]:
+                single = bridge.invoke(8786, False, "atlas_lookup", dict(topic=row["topic"]))["results"][0]
+                hits = bridge.invoke(8786, False, "atlas_lookup", dict(topic=row["topic"], query=query))["results"]
+                self.assertEqual({k: row[k] for k in single}, single)
+                self.assertTrue(hits)
+                self.assertEqual(row["evidence"], hits[0]["evidence"])
+                self.assertEqual(row["partial"], hits[0]["partial"])
+            empty = bridge.invoke(8786, False, "atlas_lookup", dict(topics=ids, query="qzxnomatch314159"))
+            self.assertEqual([r["evidence"] for r in empty["results"]], [[], []])
+            self.assertTrue(all(r["cases"] for r in empty["results"]))
+            mixed = bridge.invoke(8786, False, "atlas_lookup", dict(topics=ids[::-1], query="平面"))
+            self.assertEqual([r["topic"] for r in mixed["results"]], ids[::-1])
+            self.assertEqual([bool(r["evidence"]) for r in mixed["results"]], [False, True])
+            cases = bridge.invoke(8786, False, "atlas_lookup", dict(topics=ids))
+            self.assertEqual(cases["total"], 2)
+            self.assertTrue(all("evidence" not in r and r["cases"] for r in cases["results"]))
+            with self.assertRaisesRegex(ValueError, "课题"):
+                bridge.invoke(8786, False, "atlas_lookup", dict(topics=ids + ["unknown"], query=query))
+
+    def test_topic_selection_never_widens_to_the_library(self):
+        valid = dict(topics=[self.target], query="住宅")
+        with self.assertRaisesRegex(ValueError, "lookupTopics"):
+            self.app.action(dict(action="lookup", **valid))
+        bad = [{"topics": value} for value in (None, self.target, [], [None], [[]], [" "],
+                                               [self.target] * 2, list("abcde"))]
+        bad.extend([dict(offset=1), dict(limit=1), dict(topic=self.target), dict(query=" ")])
+        with patch.object(bridge, "send") as send:
+            for change in bad:
+                with self.subTest(change=change), self.assertRaises(ValueError):
+                    bridge.invoke(8786, False, "atlas_lookup", {**valid, **change})
+            send.assert_not_called()
+        for change in bad:
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                self.app.action(dict(action="lookupTopics", **{**valid, **change}))
+
     def test_saved_analysis_is_addressable_in_just_the_target_project(self):
         items = [dict(topic=t["topic"],case=t["cases"][0]["case"]) for t in
                  (self.topics["atlasrobie"],self.topics["atlasglass"])]

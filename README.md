@@ -4,7 +4,7 @@
 
 **按项目整理资料，按设计问题找回案例。** 筑迹（Case Atlas）把照片、平剖面、来源、读图笔记和成果放在同一个本地工作台。下一次遇到类似的设计问题，可以从当年的判断和依据接着做。
 
-[快速使用](#快速使用) · [主要功能](#主要功能) · [连接 Codex](#连接-codex) · [技术架构](#技术架构) · [贡献](#贡献) · [完整操作指南](GUIDE.zh-CN.md)
+[快速使用](#快速使用) · [主要功能](#主要功能) · [连接 DeepSeek Harness](#连接-deepseek-harness) · [连接 Codex](#连接-codex) · [技术架构](#技术架构) · [贡献](#贡献) · [完整操作指南](GUIDE.zh-CN.md)
 
 **[下载 Windows x64 安装包 · 1.2.0](https://github.com/tanF-James/architecture-research/releases/download/v1.2.0/CaseAtlas-Setup-1.2.0-x64.exe)**　·　[SHA-256](https://github.com/tanF-James/architecture-research/releases/download/v1.2.0/CaseAtlas-Setup-1.2.0-x64.sha256)　·　[版本说明](https://github.com/tanF-James/architecture-research/releases/tag/v1.2.0)　·　[MIT](LICENSE)
 
@@ -138,6 +138,10 @@ python -X utf8 -B -m studio --demo
 
 「对比研究」可并排查看最多 6 案。「生成成果」可从多个课题选择 1 至 12 案，生成调研报告、案例对比或建筑图册。Word 便于继续编辑，独立 HTML 可离线查看或打印。模板整理已有记录，额外的设计分析可由研究者或 Codex 提供。[成果格式和引用规则](docs/deliverables.md)
 
+## 连接 DeepSeek Harness
+
+保持工作台运行。在本仓库执行 `python -X utf8 -B -m studio.connect --port 8786 --deepseek-account --check`，生成本机连接配置与单独的账号登录补丁。命令只检查查询和权限，不会调用模型。无界面模式可按需加载已有账号，保存 Word 需要另加 `--allow-save`。详见[客户端配置与实测](docs/agent-clients.md)，包括如何选择资料库、使用 API 密钥或复用已登录的 DeepSeek 账号。
+
 ## 连接 Codex
 
 项目内的[调研技能（Skill）](.agents/skills/atlas-research/SKILL.md)说明如何核对证据和选择目标课题。[模型上下文协议（Model Context Protocol，MCP）服务](studio/bridge.py)提供查询和保存工具。工作台可以独立使用，连接 Codex 属于可选配置。
@@ -153,6 +157,7 @@ codex mcp get case-atlas --json
 
 - 个人库请改用 `8784`。只读时去掉 `--allow-save`。工具固定连接所选端口，切换浏览器标签不会切换数据源。
 - 在本仓库新开 Codex 对话，先要求「用 `$atlas-research` 查滨水博物馆的入馆研究和湖滨宾馆的前庭研究，各找一个有动线记录的案例，列出出处，暂不保存」。再要求「用刚才两案生成对比报告，保存到滨水博物馆的前广场与入馆，返回成果页和本机路径」。
+- 已知课题编号时，用 `atlas_lookup` 的 `topics` 和 `query` [一次核对多个课题](docs/codex-connection.md#一次核对多个课题)。每个课题独立返回正式案例和摘录，未命中时保留该课题。
 - `atlas_lookup` 返回课题、案例编号或证据片段。`atlas_save_report` 按指定的目标课题新增 Word 文件，回执带有 `view`、`location` 和 `link`。写入可能已完成时先查「项目成果」，避免重复保存。移除连接用 `codex mcp remove case-atlas`。
 - 若要检索新案并送入候选区，参见[联网调研与定时任务](docs/codex-research.md)。候选仍需用户确认入库。[连接方式与词元（Token）实测](docs/codex-connection.md)说明各次测试的条件和局限。
 
@@ -171,12 +176,16 @@ flowchart LR
     S -.-> X["可选的专业站与模型服务"]
 ```
 
+[依赖图、分层边界与验证方法](docs/architecture.md)
+
 | 模块 | 代码入口 | 职责 |
 | --- | --- | --- |
-| 用户界面与本机服务 | [static](studio/static/) · [__main__.py](studio/__main__.py) · [service.py](studio/service.py) | 原生 HTML、CSS 和 JavaScript，本机回环地址服务，协调读写 |
-| 发现与复查 | [discovery.py](studio/discovery.py) · [plates.py](studio/plates.py) · [monitor.py](monitor.py) | 拆分检索词，解析图题和出处，定期检查正文 |
+| 界面与本机接口 | [static/client.js](studio/static/client.js) · [http_api.py](studio/http_api.py) | 浏览器请求、上传下载和本机 HTTP 校验 |
+| 服务与后台任务 | [service.py](studio/service.py) · [jobs.py](studio/jobs.py) | 协调课题编辑、联网检索和定期复查 |
+| 数据与项目文件 | [storage.py](studio/storage.py) · [portfolio.py](studio/portfolio.py) | 读写课题与项目登记，保存文件并记录来源 |
+| 发现与复查 | [matching.py](studio/matching.py) · [discovery.py](studio/discovery.py) · [plates.py](studio/plates.py) · [monitor.py](monitor.py) | 拆分检索词，解析图题和出处，定期检查正文 |
 | 知识检索 | [memory.py](studio/memory.py) · [workbench.py](studio/workbench.py) | 本地词表、同义表达和短语匹配，返回可回查的记录。只命中题名的结果需要复核 |
-| 图件与报告 | [folder_sync.py](studio/folder_sync.py) · [portfolio.py](studio/portfolio.py) · [deliverables.py](studio/deliverables.py) | 检查文件稳定性和归属，登记项目文件，生成 Word 或 HTML |
+| 图件与报告 | [folder_sync.py](studio/folder_sync.py) · [deliverables.py](studio/deliverables.py) | 检查文件稳定性和归属，登记项目文件，生成 Word 或 HTML |
 | 可选模型 | [models.py](studio/models.py) | 在「问研究库」配置本机 Ollama 或 OpenAI，辅助拟定检索词、归纳文字证据 |
 
 **数据与备份。** `designs.json` 保存项目及文件登记，课题目录里的 `project.json`、`images/` 与 SQLite 历史库分别保留研究记录、图件和变化。备份前停止本地服务，复制整个数据目录。关闭浏览器标签页不会停止服务，可在启动终端按 Ctrl+C。避免直接改动已登记的文件名。

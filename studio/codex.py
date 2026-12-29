@@ -6,15 +6,14 @@ from pathlib import Path
 import re
 from urllib.parse import urlencode
 
-from . import memory, plates, publishers, workspace
+from . import catalog, media, memory, workspace
+from .storage import ProjectStore
 
 
 def brief(root, port, topic=None):
     """Use saved documents directly. Starting Studio here could seed or migrate them."""
-    registry = root / "designs.json"
-    designs = memory.default_designs()
-    if registry.is_file():
-        designs.update(json.loads(registry.read_text("utf-8")))
+    store = ProjectStore(root)
+    designs = {**memory.default_designs(), **store.designs()}
     if topic is not None and not re.fullmatch(r"[0-9a-f]{16}", topic):
         raise ValueError("请从课题列表复制完整编号")
 
@@ -25,32 +24,30 @@ def brief(root, port, topic=None):
         return dict(id=p["id"], project=designs[p["design"]]["name"],
                     topic=p["name"], link=url(p["id"]))
 
-    def read(path):
-        p = json.loads(path.read_text("utf-8"))
-        if p["id"] != path.parent.name:
-            raise ValueError("课题编号和目录不符")
+    def assign_group(p):
         group = memory.group(p)
         p["design"] = group if group in designs else memory.UNFILED
         return p
 
     if topic is None:
-        return [summary(read(path)) for path in sorted(root.glob("*/project.json"))]
+        rows = (summary(assign_group(p)) for p in store.topics())
+        return sorted(rows, key=lambda row: row["id"])
 
-    path = root / topic / "project.json"
-    if not path.is_file():
+    p = store.topic(topic)
+    if p is None:
         raise ValueError("当前工作台没有该课题，请检查编号及 --demo 选项")
-    p = read(path)
-    publishers.enrich(p, workspace.entry)
+    assign_group(p)
+    catalog.enrich(p, workspace.entry)
     kind = designs[p["design"]]["kind"]
     ranked = workspace.results(p, kind)["order"]
     cases = []
     for cid in dict.fromkeys(p["library"] + ranked):
         case = workspace.find(p, cid)
         sources = [s for c, s in workspace.sources(p) if c["id"] == cid or c["parent"] == cid]
-        articles = list(dict.fromkeys(s["url"] for s in sources if plates.site(s["url"])))
+        articles = list(dict.fromkeys(s["url"] for s in sources if media.site(s["url"])))
         counts = Counter(m["kind"] for s in sources for m in s.get("media", []))
         drawings = {k: dict(count=counts[k], link=url(topic, case=cid, kind=k))
-                    for k in plates.KINDS if counts[k]}
+                    for k in media.KINDS if counts[k]}
         cases.append(dict(name=case["name"], saved=cid in p["library"],
                           link=url(topic, case=cid), articles=articles, drawings=drawings))
     views = {}

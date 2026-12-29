@@ -4,7 +4,35 @@ const assert=require("node:assert/strict");
 const fs=require("node:fs");
 const path=require("node:path");
 const vm=require("node:vm");
-const scripts=["i18n.js","research.js","uploads.js","workspace.js","app.js"].map(file=>fs.readFileSync(path.join(__dirname,"../studio/static",file),"utf8"));
+const staticPath=path.join(__dirname,"../studio/static");
+const html=fs.readFileSync(path.join(staticPath,"index.html"),"utf8");
+const scripts=[...html.matchAll(/<script defer src="\/([\w-]+\.js)"><\/script>/g)]
+ .map(([,file])=>fs.readFileSync(path.join(staticPath,file),"utf8"));
+
+test("local client handles headers, errors, binary uploads and both download formats without the DOM",async()=>{
+ const calls=[],file=new Blob(["local\nfile"]),reply=new Blob(["report"]);
+ const context=vm.createContext({Blob,ui:key=>key,async fetch(url,opts){
+  calls.push({url,...opts});
+  return {ok:!url.includes("missing"),json:()=>({error:"课题不存在"}),blob:()=>reply,
+   headers:{get:()=>"attachment; filename*=UTF-8''%E5%85%A5%E5%8F%A3.html"}};
+ }});
+ vm.runInContext(fs.readFileSync(path.join(staticPath,"client.js"),"utf8"),context);
+ await context.api(null,"a b");
+ assert.equal(calls[0].url,"/api?project=a%20b");
+ assert.equal(calls[0].method,"GET");
+ await context.uploadDocument("a","d",Object.assign(file,{name:"说明.txt"}));
+ assert.equal(calls[1].url,"/api/files");
+ assert.equal(await calls[1].body.text(),'{"project":"a","design":"d","name":"说明.txt"}\nlocal\nfile');
+ await context.api({action:"add"},null,[{caption:"首层",kind:"平面",file}]);
+ assert.equal(calls[2].url,"/api/images");
+ assert.equal(calls[2].headers["Content-Type"],"application/octet-stream");
+ const generated=await context.api({action:"generate"});
+ assert.equal(generated.name,"入口.html");
+ assert.equal(generated.blob,reply);
+ assert.equal(await context.api({action:"export"}),reply);
+ await assert.rejects(context.api(null,"missing"),/课题不存在/);
+ assert.ok(calls.every(call=>call.headers["X-Studio"]==="1"));
+});
 
 function building(id,name){
  const url="https://www.gooood.cn/"+id+".htm",image="https://oss.gooood.cn/"+id+".jpg";

@@ -1,57 +1,31 @@
 """Project documents. A selection is a draft until an explicit user decision."""
-import json
-import re
 import time
-from datetime import date
-from pathlib import Path
-from urllib.parse import urlsplit, urlunsplit
-from uuid import uuid4
+from urllib.parse import urlsplit
 
-from . import batches, discovery, publishers, plates
-
-
-def uid():
-    return uuid4().hex[:16]
+from . import batches, catalog, matching, memory
+from .media import site as publisher_site
+from .records import dates, find, link, source, sources, uid, value
 
 
-def value(data, key, limit=240, required=False):
-    text = data.get(key, "")
-    if not isinstance(text, str) or len(text.strip()) > limit or "\0" in text:
-        raise ValueError(f"请检查填写内容，长度上限为 {limit} 字")
-    if required and not text.strip():
-        raise ValueError("请填写必填项")
-    return text.strip()
-
-
-def link(url):
-    if not url:
-        return ""
-    parsed = urlsplit(url)
-    if (parsed.scheme not in ("https", "http") or not parsed.hostname or parsed.username is not None
-            or re.search(r'[\s\\<>"\x00-\x1f]', url) or parsed.port == 0):
-        raise ValueError("请输入完整的公开网页地址，使用 https:// 或 http://")
-    return urlunsplit((parsed.scheme, parsed.netloc.lower(), parsed.path or "/", parsed.query, parsed.fragment))
+def prepare(p, designs):
+    # Older versions called each topic a project. Keep its ID, folder and history.
+    p.setdefault("design", memory.group(p))
+    p.setdefault("journal", [])
+    p.setdefault("references", [])
+    p.setdefault("observations", {})
+    batches.prepare(p)
+    if p["design"] not in designs:
+        p["design"] = memory.UNFILED
+    catalog.enrich(p, entry)
+    return p
 
 
 def identity(url):
-    return publishers.article_key(link(url)).split("#")[0].rstrip("/")
-
-
-def dates(data):
-    start, end = (value(data, k, 10) for k in ("start", "end"))
-    try:
-        for d in (start, end):
-            if d and date.fromisoformat(d).isoformat() != d:
-                raise ValueError
-    except ValueError:
-        raise ValueError("请使用年-月-日格式") from None
-    if start and end and start > end:
-        raise ValueError("截止日期应晚于或等于起始日期")
-    return dict(start=start, end=end)
+    return catalog.article_key(link(url)).split("#")[0].rstrip("/")
 
 
 def create(data, demo=False):
-    cases = json.loads(Path(__file__).with_name("catalog.json").read_text("utf-8-sig"))
+    cases = catalog.cases()
     for c in cases:
         c.update(origin="精选", memo="", priority="", parent="")
         for s in c["sources"]:
@@ -60,26 +34,6 @@ def create(data, demo=False):
                 question=value(data, "question", 500, True), demo=demo, cases=cases,
                 focus="", seeds=[], draft=[], library=[], rounds=[], runs=[], decisions={},
                 subscription=[], nextRun=0, checked=0, paused=False, created=time.time())
-
-
-def find(p, cid):
-    for c in p["cases"]:
-        if c["id"] == cid:
-            return c
-    raise ValueError("未找到案例")
-
-
-def sources(p):
-    for c in p["cases"]:
-        for s in c["sources"]:
-            yield c, s
-
-
-def source(p, sid):
-    for c, s in sources(p):
-        if s["id"] == sid:
-            return c, s
-    raise ValueError("未找到资料")
 
 
 def known(p):
@@ -92,9 +46,9 @@ def inputs(p):
 
 def research_question(p, kind):
     question = p["question"]
-    types = discovery._criteria(question, p["focus"], [])[0]
+    types = matching.criteria(question, p["focus"], [])[0]
     # Only recognized public terms from the topic and project type can shape a query.
-    context = discovery._criteria(p["name"], kind, [])[0]
+    context = matching.criteria(p["name"], kind, [])[0]
     if "超高层" in context and "超高层" not in types:
         return "超高层 " + question
     if context and not types:
@@ -104,23 +58,23 @@ def research_question(p, kind):
 
 def include_index(p, kind):
     """Offer matching bibliography entries without counting them as personal work."""
-    types = discovery._criteria(research_question(p, kind), p["focus"], [])[0]
+    types = matching.criteria(research_question(p, kind), p["focus"], [])[0]
     if not types:
         return
     names = {c["name"] for c in p["cases"]}
     urls = known(p)
-    for row in publishers.INDEX:
+    for row in catalog.INDEX:
         if row["match"] or row.get("paired") or row["title"] in names or identity(row["url"]) in urls:
             continue
-        common = [t for t in types if t in discovery._matches(discovery._normalize(row["title"]))]
+        common = [t for t in types if t in matching.matches(matching.normalize(row["title"]))]
         if not common:
             continue
-        name = plates.site(row["url"])
+        name = publisher_site(row["url"])
         c = add(p, dict(name=row["title"], category=common[0], url=row["url"], kind="检索线索",
                         label=name + " · 项目原文"), "索引")
         c["reason"] = name + " · 专业站索引"
         names.add(c["name"])
-    publishers.enrich(p, entry)
+    catalog.enrich(p, entry)
 
 
 def results(p, kind=""):
@@ -129,7 +83,7 @@ def results(p, kind=""):
     pool = [c for c in p["cases"] if not c["parent"] and not c.get("shelved") and c["id"] not in p["library"]]
     # Re-evaluate old search hits against today's topic. Unread and selected are UI
     # states, not evidence. A deliberate initial shortlist remains pinned.
-    types, methods, selected, *_ = discovery._criteria(q, focus, seeds)
+    types, methods, selected, *_ = matching.criteria(q, focus, seeds)
     criteria = [*types, q, focus]
     off_topic = {}
     matches = {}
@@ -137,13 +91,13 @@ def results(p, kind=""):
         if c["origin"] != "联网" or c.get("codex") or c["id"] in p["seeds"]:
             continue
         item = dict(title=c["name"], snippet=c["sources"][0].get("excerpt", ""))
-        score, reason = discovery.assess(item, criteria, False)
+        score, reason = matching.assess(item, criteria, False)
         if not score:
             off_topic[c["id"]] = reason
         else:
             matches[c["id"]] = reason
     pool = [c for c in pool if c["id"] not in off_topic]
-    ranked = discovery.rank(pool, q, focus, seeds, limit=max(10, len(pool)))
+    ranked = matching.rank(pool, q, focus, seeds, limit=max(10, len(pool)))
     reasons = {c["id"]: c["reason"] for c in ranked}
     order = [s["id"] for s in seeds if s in pool] + list(reasons)
     if p["demo"] and not p["rounds"]:
@@ -163,16 +117,16 @@ def results(p, kind=""):
     order = list(dict.fromkeys(p["seeds"] + lead_ids + complete + order + other_links + draft))
     for c in extras:
         if c["id"] in matches:
-            site = plates.site(c["sources"][0]["url"])
+            site = publisher_site(c["sources"][0]["url"])
             reasons[c["id"]] = (site + " · " if site else "") + matches[c["id"]]
         elif c.get("reason"):
             reasons[c["id"]] = c["reason"]
     # Don't propose a catch-all search when the vocabulary has no useful anchor.
-    queries = discovery.plan(q, focus, seeds) if types or methods or selected else []
+    queries = matching.plan(q, focus, seeds) if types or methods or selected else []
     reasons.update(off_topic)
     return dict(order=order, reasons=reasons, offTopic=list(off_topic),
-                plan=discovery.web_plan(q, focus, seeds) if queries else [],
-                proPlan=queries, plans={k: publishers.lookup(k, queries) for k in publishers.ROLES} if queries else {})
+                plan=matching.web_plan(q, focus, seeds, brave=catalog.brave_enabled()) if queries else [],
+                proPlan=queries, plans={k: catalog.lookup(k, queries) for k in catalog.ROLES} if queries else {})
 
 
 def entry(data, *, local_media=()):
@@ -214,7 +168,7 @@ def add(p, data, origin="手动", *, local_media=()):
                  category=value(data, "category", 40) or "待分类", tags=[], summary="", route="", access="",
                  notes="", plate="community", origin=origin, memo="", priority="", parent="", sources=[s])
         p["cases"].append(c)
-    item = publishers.BY_URL.get(identity(s["url"])) if s["url"] else None
+    item = catalog.BY_URL.get(identity(s["url"])) if s["url"] else None
     if item and item["media"]:
         s["media"] = item["media"]
     if local_media:
@@ -234,11 +188,11 @@ def ingest(p, report, queries, subscription=False, batch=None):
             if not item["url"] or identity(item["url"]) in known(p):
                 run["repeated"] += 1
                 continue
-            score, reason = discovery.assess(item, queries, report["provider"] == "Wikipedia")
+            score, reason = matching.assess(item, queries, report["provider"] == "Wikipedia")
             if report["provider"] == "建筑专业站" and score:
                 media = item.get("media", [])
                 score += sum(any(m["kind"] == kind for m in media) for kind in ("实景","平面","剖面"))
-                reason = plates.site(item["url"]) + " · " + reason
+                reason = publisher_site(item["url"]) + " · " + reason
             leads.append((score, reason, item))
         except (ValueError, KeyError):
             run["errors"].append("一条线索缺少有效标题或链接，已跳过")
@@ -255,7 +209,7 @@ def ingest(p, report, queries, subscription=False, batch=None):
                 c["foundIn"] = batch
             if item.get("media") or item.get("mediaError"):
                 c["sources"][0].update(media=item.get("media", []), mediaError=item.get("mediaError", ""))
-            c["related"] = [x["id"] for x in p["cases"] if x != c and not x["parent"] and discovery.similar(c, x)]
+            c["related"] = [x["id"] for x in p["cases"] if x != c and not x["parent"] and matching.similar(c, x)]
             run["new"].append(c["id"])
         except (ValueError, KeyError):
             run["errors"].append("一条线索缺少有效标题或链接，已跳过")

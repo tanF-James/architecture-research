@@ -163,14 +163,14 @@ class Studies(unittest.TestCase):
             send.assert_not_called()
 
     def test_subscription_preserves_selected_sources(self):
-        with patch.object(self.app, "start") as start:
+        with patch.object(self.app.jobs, "start") as start:
             self.do("search", sites=["谷德", "有方"], queries="医院", subscribe=True)
             start.assert_called_once()
         self.app = Studio(self.root)
         self.assertEqual(["谷德", "有方"], self.app.projects[self.pid]["subscriptionSites"])
         with self.assertRaisesRegex(ValueError, "来源"):
             self.do("search", sites=["非法来源"], queries="医院")
-        with patch("studio.service.threading.Thread") as task:
+        with patch("studio.jobs.threading.Thread") as task:
             self.do("both")
             self.assertEqual(["谷德", "有方"], task.call_args.kwargs["args"][-1])
 

@@ -4,22 +4,24 @@ from http.client import HTTPConnection, HTTPException
 import json
 from pathlib import Path
 
-from . import inbox, memory, publishers, workspace
+from . import catalog, inbox, memory, workspace
+from .storage import ProjectStore
 
 
 def deliver(root, topic, payload, *, submit=False, required="", collect=False, port=8784):
     inbox.directory(root, topic)  # Validate before constructing file paths.
-    path = root / topic / "project.json"
-    if not path.is_file():
+    store = ProjectStore(root)
+    p = store.topic(topic)
+    if p is None:
         raise ValueError("本库没有该课题，请检查 --demo 和编号")
-    p = json.loads(path.read_text("utf-8"))
-    if p["id"] != topic:
-        raise ValueError("课题目录与编号不一致")
     p["design"] = memory.group(p)
-    publishers.enrich(p, workspace.entry)
+    catalog.enrich(p, workspace.entry)
     if required:
         payload = dict(payload, required=required)
-    batch = inbox.validate(p, payload, collect=collect)
+    inspect_article = None
+    if collect:
+        from .publishers import inspect as inspect_article
+    batch = inbox.validate(p, payload, inspect_article=inspect_article)
     _, preview = inbox.merge(p, batch, "preview")
     result = dict(topic=topic, link=f"http://127.0.0.1:{port}/?topic={topic}&inbox=1",
                   status="preview", accepted=[row["name"] for row in batch["cases"]],
@@ -38,7 +40,7 @@ def deliver(root, topic, payload, *, submit=False, required="", collect=False, p
         pass
     finally:
         client.close()
-    saved = json.loads(path.read_text("utf-8"))
+    saved = store.topic(topic) or {}
     receipt = next((r for r in saved.get("codexRuns", []) if r["id"] == rid), None)
     if receipt:
         result.update(status="synced", new=len(receipt["new"]), updated=len(receipt["updated"]),

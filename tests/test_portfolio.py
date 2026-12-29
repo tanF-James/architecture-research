@@ -59,12 +59,34 @@ class Portfolio(unittest.TestCase):
         self.assertCountEqual(state["localImages"], state2["localImages"])
         self.assertEqual(previous, (self.root / self.pid / "project.json").read_bytes())
 
+    def test_registry_failure_preserves_last_saved_design_and_removes_new_file(self):
+        design = self.do("design", name="旧项目名")["selected"]
+        with patch.object(self.app.store, "save_designs", side_effect=OSError("磁盘不可写")):
+            with self.assertRaises(OSError):
+                self.do("design", id=design, name="尚未保存")
+            with self.assertRaises(OSError):
+                self.app.add_document(dict(project=self.pid, design=design, name="资料.txt"), b"draft")
+        self.assertEqual(self.app.designs[design]["name"], "旧项目名")
+        self.assertFalse(self.app.designs[design].get("files"))
+        self.assertEqual(self.app.designs, Studio(self.root).designs)
+        self.assertFalse(list((self.root / "files" / design).iterdir()))
+
+    def test_desktop_bootstrap_respects_an_explicit_online_preference(self):
+        self.app.initialize_desktop()
+        self.assertTrue(self.app.offline)
+        count = len(self.app.projects)
+        self.do("offline", enabled=False)
+        reopened = Studio(self.root)
+        reopened.initialize_desktop()
+        self.assertFalse(reopened.offline)
+        self.assertEqual(len(reopened.projects), count)
+
     def test_offline_persists_and_blocks_network_but_keeps_local_research(self):
         self.app.projects[self.pid]["subscription"] = ["建筑案例"]
         self.app.commit(self.app.projects[self.pid])
         self.do("offline", enabled=True)
         self.app = Studio(self.root)
-        with patch.object(self.app, "start") as start:
+        with patch.object(self.app.jobs, "start") as start:
             self.app.tick()
             start.assert_not_called()
         for action in ("search", "scan", "both", "planAI", "answer", "drawings", "track"):

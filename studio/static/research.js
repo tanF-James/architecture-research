@@ -652,10 +652,7 @@ async function researchSubmit(a,data,values){
  case "doc":{
   const file=values.get("document");
   if(!file?.size||file.size>100*1024*1024)throw Error(ui("请选择不超过 100 MB 的非空文件"));
-  const body=new Blob([JSON.stringify({project:p.id,design:data.design,name:file.name})+"\n",file],{type:"application/octet-stream"});
-  const response=await fetch("/api/files",{method:"POST",headers:{"X-Studio":"1"},body});
-  const result=await response.json();
-  if(!response.ok)throw Error(result.error);
+  const result=await uploadDocument(p.id,data.design,file);
   setData(result);filesGroup=data.design;filesKind="";go("vault");
   document.querySelector(".doc-row")?.scrollIntoView({block:"center"});say(ui("项目文件已保存至本机"));return true;
  }

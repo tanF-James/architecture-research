@@ -67,16 +67,6 @@ function say(msg){
  clearTimeout(toastTimer);$("#toast").textContent=msg;$("#toast").hidden=false;
  toastTimer=setTimeout(()=>$("#toast").hidden=true,3500);
 }
-async function api(payload,project,images=[]){
- const url=images.length?"/api/images":"/api"+(project?"?project="+encodeURIComponent(project):"");
- const response=await fetch(url,{
-   method:payload?"POST":"GET",headers:{"X-Studio":"1","Content-Type":images.length?"application/octet-stream":"application/json"},
-   body:images.length?imageBody(payload,images):payload?JSON.stringify(payload):undefined});
- if(payload?.action==="export"&&response.ok)return response.blob();
- const data=await response.json();
- if(!response.ok)throw Error(ui(data.error));
- return data;
-}
 function setData(data){
  db=data;p=db.project;localStorage.atlasProject=p.id;
  compareIds=compareIds.filter(id=>p.library.includes(id));

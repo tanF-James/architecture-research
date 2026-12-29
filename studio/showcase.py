@@ -1,15 +1,13 @@
 """A separate, editable example workspace. Each summary cites its publishing article."""
 from . import memory, workspace as ws
-from .service import save
 
 
 def seed(studio):
     hospital = memory.design(dict(name="示例 · 南区综合医院", kind="医院"))
     hotel = memory.design(dict(name="示例 · 湖滨宾馆", kind="宾馆"))
     museum = memory.design(dict(name="示例 · 滨水博物馆", kind="博物馆"))
-    for group in (hospital, hotel, museum):
-        studio.designs[group["id"]] = group
-    save(studio.registry, studio.designs)
+    groups = {group["id"]: group for group in (hospital, hotel, museum)}
+    studio.commit_designs({**studio.designs, **groups})
 
     def topic(group, name, question):
         p = studio.prepare(ws.create(dict(name=name, question=question)))
