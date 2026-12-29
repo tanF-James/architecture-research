@@ -231,3 +231,15 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;line-height:1.9}
  .matrix th img{width:147px}.fact{grid-template-columns:70px 1fr}
  .source .line{display:block}.source small{display:block}
 }
+
+#side .brand{padding-bottom:16px}
+#side .language-choice{display:flex;align-items:center;gap:9px;margin:0 10px 10px;padding:0 4px;color:var(--tea);font-weight:400}
+#atlas-language{margin:0;min-width:0;border:none;font-size:13px;background:transparent;cursor:pointer;height:32px;padding:0 3px}
+#side .language-choice:hover{background:var(--light);border-radius:6px}
+html:lang(en) nav button,html:lang(ja) nav button{font-size:14px;gap:9px;padding-inline:10px}
+html:lang(en) .tray,html:lang(ja) .tray{flex-wrap:wrap}
+@media(max-width:650px){
+ html:lang(en) #bar .primary svg,html:lang(en) #bar .outline svg{display:none}
+ html:lang(en) #bar button:not(.mobile),html:lang(ja) #bar button:not(.mobile){font-size:12px;line-height:1.2}
+ html:lang(en) .heading,html:lang(ja) .heading{flex-wrap:wrap;gap:10px}
+}

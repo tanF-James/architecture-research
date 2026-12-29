@@ -12,12 +12,12 @@ function imageKind(name){
 }
 
 function imagePicker(){
- return `<section class="upload-box" aria-label="本地图件">
- <div class="line"><b>照片与图纸</b><small aria-live="polite" class="upload-count">仅保存在本机</small></div>
+ return `<section class="upload-box" aria-label="${ui("本地图件")}">
+ <div class="line"><b>${ui("照片与图纸")}</b><small aria-live="polite" class="upload-count">${ui("仅保存在本机")}</small></div>
  <label class="upload-drop">
- <input type="file" aria-label="选择图片" multiple accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp">
- <span>${ic("image",21)} 选择图片</span> 或拖入、粘贴图片
- <small>JPG、PNG、WebP · 最多 20 张，单张 20 MB，共 60 MB</small>
+ <input type="file" aria-label="${ui("选择图片")}" multiple accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp">
+ <span>${ic("image",21)} ${ui("选择图片")}</span> ${ui("或拖入、粘贴图片")}
+ <small>${ui("JPG、PNG、WebP · 最多 20 张，单张 20 MB，共 60 MB")}</small>
  </label>
  <div class="upload-alert warning" role="alert"></div>
  <div class="upload-list"></div></section>`;
@@ -32,29 +32,29 @@ function bindImagePicker(form){
  function update(){
   const bytes=size();
   const unit=bytes<mb?Math.ceil(bytes/1024)+" KB":(bytes/mb).toFixed(1)+" MB";
-  count.textContent=selected.size?`已选 ${selected.size} 张 · ${unit}`:"仅保存在本机";
+  count.textContent=selected.size?`${ui("已选")} ${selected.size} ${ui("张 ·")} ${unit}`:ui("仅保存在本机");
  }
  function addFiles(files){
   const issues=new Set();
   for(const file of files){
-   if(selected.size>=20){issues.add("一次最多选择 20 张图片");break}
-   if(!file.size||file.size>20*mb){issues.add("请检查空文件或超过 20 MB 的图片");continue}
-   if(size()+file.size>60*mb){issues.add("图片合计不能超过 60 MB");continue}
+   if(selected.size>=20){issues.add(ui("一次最多选择 20 张图片"));break}
+   if(!file.size||file.size>20*mb){issues.add(ui("请检查空文件或超过 20 MB 的图片"));continue}
+   if(size()+file.size>60*mb){issues.add(ui("图片合计不能超过 60 MB"));continue}
    if(!/^image\/(jpeg|png|webp)$/i.test(file.type)&&!/\.(jpe?g|png|webp)$/i.test(file.name)){
-    issues.add("请选择 JPG、PNG 或 WebP 图片");continue;
+    issues.add(ui("请选择 JPG、PNG 或 WebP 图片"));continue;
    }
    const title=file.name.replace(/\.[^.]+$/,"").trim().slice(0,240)||"图件";
    const kind=imageKind(title),url=URL.createObjectURL(file);
    const row=document.createElement("div");
    row.className="upload-row";
    row.innerHTML=`<img alt="${h(title)}" src="${h(url)}">
-    <input aria-label="图名" maxlength="240" placeholder="图名" value="${h(title)}" required>
-    <select aria-label="图件类型">${uploadKinds.map(k=>`<option ${k===kind?"selected":""}>${k}</option>`).join("")}</select>
-    <button type="button" class="icon" aria-label="移除图片 ${h(title)}" title="移除图片">${ic("x",17)}</button>`;
+    <input aria-label="${ui("图名")}" maxlength="240" placeholder="${ui("图名")}" value="${h(title)}" required>
+    <select aria-label="${ui("图件类型")}">${uploadKinds.map(k=>`<option value="${k}" ${k===kind?"selected":""}>${ui(k)}</option>`).join("")}</select>
+    <button type="button" class="icon" aria-label="${ui("移除图片")} ${h(title)}" title="${ui("移除图片")}">${ic("x",17)}</button>`;
    list.append(row);
    const valid=row.querySelector("img").decode().then(()=>true,()=>{
     row.classList.add("invalid");
-    row.querySelector("img").alt="无法预览";
+    row.querySelector("img").alt=ui("无法预览");
     return false;
    });
    selected.set(row,{file,url,valid});
@@ -81,9 +81,9 @@ function bindImagePicker(form){
  form.readImages=async()=>{
   const images=[];
   for(const [row,{file,valid}] of selected){
-   if(!await valid)throw Error(file.name+" 无法预览，请移除后重新选择");
+   if(!await valid)throw Error(file.name+" "+ui("无法预览，请移除后重新选择"));
    const caption=row.querySelector("input").value.trim();
-   if(!caption)throw Error("请填写每张图片的图名");
+   if(!caption)throw Error(ui("请填写每张图片的图名"));
    images.push({file,caption,kind:row.querySelector("select").value});
   }
   return images;

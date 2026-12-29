@@ -10,6 +10,7 @@ import struct
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "output"
+VERSION = "1.2.0"
 PYTHON = ("python-3.14.11-embed-amd64.zip", "52b9775fe08eb7344068fb2ea161482cd78fdccbbe921603271cd60aaaec5964")
 NSIS = ("nsis-verified.zip", "ba63dffc4410ee89193e1cb5a41989991bd77c61068da17e3156d136b7b0b3d8")
 
@@ -59,7 +60,7 @@ def build(temp):
     app = temp / "app"
     app.mkdir()
     copyfile(compiler.parents[1] / "COPYING", app / "NSIS-LICENSE.txt")
-    for file in ("monitor.py", "source_reader.py", "analysis_engine.py"):
+    for file in ("LICENSE", "monitor.py", "source_reader.py", "analysis_engine.py"):
         copyfile(ROOT / file, app / file)
     # Never package .state, user projects, environment settings, or a working directory dump.
     for pattern in ("*.py", "catalog.json", "publications.json", "briefs/*.json",
@@ -82,8 +83,9 @@ def build(temp):
     run([runtime / "python.exe", "-X", "utf8", "-B", "-c",
          "from studio.desktop import launch; from studio.examples import STUDIES; assert len(STUDIES)==6"],
         cwd=temp, check=True)
-    run([compiler, "/V2", "/INPUTCHARSET", "UTF8", "setup.nsi"], cwd=temp, check=True)
-    target = OUT / "CaseAtlas-Setup-1.1.0-x64.exe"
+    run([compiler, "/V2", "/INPUTCHARSET", "UTF8", f"/DVERSION={VERSION}", "setup.nsi"],
+        cwd=temp, check=True)
+    target = OUT / f"CaseAtlas-Setup-{VERSION}-x64.exe"
     digest = sha256(target.read_bytes()).hexdigest()
     target.with_suffix(".sha256").write_text(f"{digest}  {target.name}\n", "ascii")
     print(target, target.stat().st_size, digest)

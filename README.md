@@ -6,6 +6,8 @@
 
 [快速使用](#快速使用) · [主要功能](#主要功能) · [连接 Codex](#连接-codex) · [技术架构](#技术架构) · [贡献](#贡献) · [完整操作指南](GUIDE.zh-CN.md)
 
+**[下载 Windows x64 安装包 · 1.2.0](https://github.com/tanF-James/architecture-research/releases/download/v1.2.0/CaseAtlas-Setup-1.2.0-x64.exe)**　·　[SHA-256](https://github.com/tanF-James/architecture-research/releases/download/v1.2.0/CaseAtlas-Setup-1.2.0-x64.sha256)　·　[版本说明](https://github.com/tanF-James/architecture-research/releases/tag/v1.2.0)　·　[MIT](LICENSE)
+
 ![离线资料库展示六个项目的建筑实景、罗比住宅二层平面及窗扇详图，图件下方可回到所属课题](docs/images/local.png)
 
 *图 1　「本地资料」中的八张示例图件。图下的项目名和课题名说明这张图当初为什么被收集。[图件出处](studio/samples/sources.json)*
@@ -43,6 +45,18 @@
 
 ### 1. 启动独立示例库
 
+#### 安装 Windows 版
+
+双击安装包，运行环境已内置。升级前请在工作台的「本地资料 → 数据位置与备份」确认资料目录，停止本地服务后备份。安装包未做代码签名。
+
+- **自己的项目**　从桌面打开「筑迹」。工作台会在本机浏览器中打开，首次新建资料库默认离线。
+- **跟着示例操作**　从开始菜单打开「筑迹 · 示例库」，进入「滨水博物馆 → 前广场与入馆」，再点「问研究库 → 从酒店前庭到博物馆」。可直接继续下文第 2 步。示例库与个人库分别保存。
+- **切换语言**　在左侧标志下方选择简体中文、English 或日本語。浏览器会记住选择，原始资料与导出模板保留原文。
+
+![筑迹工作台在简体中文、英文和日文下的侧栏及问研究库入口](docs/images/languages.png)
+
+#### 从源码启动
+
 准备 Python 3.11 或更高版本和现代浏览器。工作台运行只用 Python 标准库，无需安装前端依赖或配置模型。下载源码并解压后，Windows 用户可以双击 [studio-demo.cmd](studio-demo.cmd)。也可用 Git 执行以下命令。
 
 ```powershell
@@ -56,7 +70,9 @@ python -X utf8 -B -m studio --demo
 | 试用医院、宾馆和博物馆 | `python -X utf8 -B -m studio --demo` | [示例库](http://127.0.0.1:8786/) | `.state/showcase/` |
 | 开始自己的设计项目 | `python -X utf8 -B -m studio` 或 [studio.cmd](studio.cmd) | [个人库](http://127.0.0.1:8784/) | `.state/studio/` |
 
-两个库分别保存修改。首次试用建议先在「本地资料」切换离线模式，再到「项目与课题」点击「添加离线示例」，即可看到图 1 的六项额外设计委托和八张本地图件。委托为虚构练习，建筑案例和档案图件有真实来源。以下截图均来自独立演示环境。
+源码版与安装版的默认资料目录不同。上表中的地址及路径仅用于源码版。
+
+首次试用建议先在「本地资料」切换离线模式，再到「项目与课题」点击「添加离线示例」，即可看到图 1 的六项额外设计委托和八张本地图件。委托为虚构练习，建筑案例和档案图件有真实来源。以下截图均来自独立演示环境。
 
 ![项目与课题按建筑类别筛选，展开滨水博物馆后能看到前广场与入馆的研究问题](docs/images/projects.png)
 
@@ -189,4 +205,4 @@ git diff --check
 - [PM Skills](https://github.com/phuryn/pm-skills) 和 [Knowledge Work Plugins](https://github.com/anthropics/knowledge-work-plugins) 提供了按任务比较竞品的思路。以上项目均为方法参考，运行筑迹无需安装。
 - [医院](docs/research/hospital.md)、[宾馆](docs/research/hotel.md)、[博物馆](docs/research/museum.md)简报列出各案的专业媒体出处与待核实问题。[离线示例来源表](studio/samples/sources.json)逐张链接至 Wikimedia Commons 档案页。
 
-**许可说明。** 当前仓库尚未指定代码许可证。照片、图纸和文章按各自来源的权利说明使用。请勿将个人研究库、受限图纸或密钥提交到仓库。
+**许可说明。** 本项目代码采用 [MIT 许可证](LICENSE)。照片、图纸和文章按各自来源的权利说明使用，详见[演示图件来源](studio/samples/sources.json)。请勿将个人研究库、受限图纸或密钥提交到仓库。

@@ -6,6 +6,8 @@
 
 [Quick start](#quick-start) · [Features](#features) · [Connect Codex](#connect-codex) · [Architecture](#architecture) · [Contribute](#contribute) · [Detailed guide in Chinese](GUIDE.zh-CN.md)
 
+**[Download for Windows x64 · 1.2.0](https://github.com/tanF-James/architecture-research/releases/download/v1.2.0/CaseAtlas-Setup-1.2.0-x64.exe)**　·　[SHA-256](https://github.com/tanF-James/architecture-research/releases/download/v1.2.0/CaseAtlas-Setup-1.2.0-x64.sha256)　·　[Release notes](https://github.com/tanF-James/architecture-research/releases/tag/v1.2.0)　·　[MIT](LICENSE)
+
 ![Offline library with architectural photographs, the second-floor plan of Robie House and a window detail, each linked to its study](docs/images/local.png)
 
 *1. The local library. Each thumbnail links back to the project and question that prompted someone to save it. [Image credits](studio/samples/sources.json)*
@@ -41,6 +43,18 @@ The distinguishing workflow is the handoff between projects. Start with a museum
 
 ### 1. Open the demo library
 
+#### Install on Windows
+
+The Windows installer includes Python. Before upgrading, check the data location in Local files, stop the local service and back up the folder. The installer is unsigned.
+
+- **Personal projects**　Open **筑迹** on the desktop. The workspace opens in your browser. A new library starts offline.
+- **Follow the walkthrough**　Open **筑迹 · 示例库** in the Start menu. Choose 滨水博物馆 → 前广场与入馆, then Search research → Hotel forecourt to museum. Continue at step 2 below. The demo saves changes separately from your projects.
+- **Interface language**　Select English, Japanese or Simplified Chinese below the logo. The browser remembers your choice. Original records and export templates retain their language.
+
+![Language selector and Search research in the three versions of the sidebar](docs/images/languages.png)
+
+#### Run from source
+
 Use Python 3.11 or later and a modern browser. The workspace runs on the Python standard library. No model account, package installation or frontend build is needed. On Windows, extract the source and double-click [studio-demo.cmd](studio-demo.cmd), or run the following commands with Git installed.
 
 ```powershell
@@ -54,7 +68,7 @@ python -X utf8 -B -m studio --demo
 | Try the hospital, hotel and museum studies | `python -X utf8 -B -m studio --demo` | [Demo](http://127.0.0.1:8786/) | `.state/showcase/` |
 | Start your own projects | `python -X utf8 -B -m studio` or [studio.cmd](studio.cmd) | [Personal](http://127.0.0.1:8784/) | `.state/studio/` |
 
-The libraries persist edits separately. **The current interface is in Chinese.** The steps below pair each action with its on-screen label. Switch to offline mode in Local materials (本地资料), then open Projects and topics (项目与课题) and select Add offline examples (添加离线示例). This adds six fictional briefs and the eight sourced images in Figure 1. All screenshots use an isolated demo library.
+These addresses and paths apply to the source version. The walkthrough includes the Chinese labels shown in the screenshots. Choose Go offline in Local files (本地资料), then open Projects & topics (项目与课题) and select Add offline examples (添加离线示例). This adds six fictional briefs and the eight sourced images in Figure 1. All screenshots use an isolated demo library.
 
 ![Project list filtered by building type with the waterfront museum expanded to reveal its entrance study](docs/images/projects.png)
 
@@ -62,7 +76,7 @@ The libraries persist edits separately. **The current interface is in Chinese.**
 
 ### 2. Choose the destination before searching
 
-Check that the museum topic appears in the top bar. Open Search past research (问研究库), keep All projects (所有项目) selected and click From hotel forecourt to museum (从酒店前庭到博物馆). Alternatively, paste the following Chinese question and choose Search (查找旧研究).
+Check that the museum topic appears in the top bar. Open Search research (问研究库), keep All projects (所有项目) selected and click Hotel forecourt to museum (从酒店前庭到博物馆). Alternatively, paste the following Chinese question and choose Search (查找旧研究).
 
 > 博物馆前广场怎样获得开阔感？之前酒店前庭与前厅是如何衔接的？
 
@@ -102,7 +116,7 @@ Saving opens Project outputs (项目成果). To return later, select any topic i
 
 ### Reading drawings offline
 
-In Local materials (本地资料), open the Robie House second-floor plan. Zoom in on the stair, fireplace and living room. Record what the plan shows and what a section would need to confirm. Search a phrase from your note to find the drawing again.
+In Local files (本地资料), open the Robie House second-floor plan. Zoom in on the stair, fireplace and living room. Record what the plan shows and what a section would need to confirm. Search a phrase from your note to find the drawing again.
 
 ![Robie House second-floor plan with source, reading status and a field for observations](docs/images/plan.png)
 
@@ -120,7 +134,7 @@ Offline mode pauses network searches, source checks, remote previews and model r
 
 While running online, the service can repeat a search weekly and check a registered static page daily. Successful checks compare the text with the preceding snapshot. A failed request preserves the last good copy. In Updates (更新动态), review the difference and accept a change or retain the previous interpretation. Drawing indexes are refreshed separately.
 
-Compare studies (对比研究) displays up to six cases side by side. The output picker accepts 1–12 cases across topics for a study report, comparison or drawing atlas. Choose editable Word or a self-contained HTML page for offline reading and printing. Templates assemble recorded facts and notes. A researcher or Codex can supply additional analysis. [Output specification in Chinese](docs/deliverables.md)
+Compare (对比研究) displays up to six cases side by side. The output picker accepts 1–12 cases across topics for a study report, comparison or drawing atlas. Choose editable Word or a self-contained HTML page for offline reading and printing. Templates assemble recorded facts and notes. A researcher or Codex can supply additional analysis. [Output specification in Chinese](docs/deliverables.md)
 
 ## Connect Codex
 
@@ -189,4 +203,4 @@ git diff --check
 - [PM Skills](https://github.com/phuryn/pm-skills) and [Knowledge Work Plugins](https://github.com/anthropics/knowledge-work-plugins) informed the task-based comparison. These are methodological references and require no installation.
 - [Hospital](docs/research/hospital.md), [hotel](docs/research/hotel.md) and [museum](docs/research/museum.md) notes link to publications and list open questions. The [sample manifest](studio/samples/sources.json) links each local image to its Wikimedia Commons record.
 
-**Licensing.** The repository currently specifies no software license. Photographs, drawings and articles retain their individual rights statements. Keep personal research libraries, restricted drawings and credentials out of contributions.
+**Licensing.** The code is available under the [MIT License](LICENSE). Photographs, drawings and articles retain their individual rights statements. See the [image sources](studio/samples/sources.json). Keep personal research libraries, restricted drawings and credentials out of contributions.

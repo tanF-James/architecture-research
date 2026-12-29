@@ -4,7 +4,7 @@ const assert=require("node:assert/strict");
 const fs=require("node:fs");
 const path=require("node:path");
 const vm=require("node:vm");
-const scripts=["research.js","uploads.js","workspace.js","app.js"].map(file=>fs.readFileSync(path.join(__dirname,"../studio/static",file),"utf8"));
+const scripts=["i18n.js","research.js","uploads.js","workspace.js","app.js"].map(file=>fs.readFileSync(path.join(__dirname,"../studio/static",file),"utf8"));
 
 function building(id,name){
  const url="https://www.gooood.cn/"+id+".htm",image="https://oss.gooood.cn/"+id+".jpg";
@@ -346,4 +346,33 @@ test("same-second refresh keeps scope, selection, filter caret, modal and unsent
  await run("refresh()");
  assert.equal(page(),"尚未提交的问题");
  assert.equal(elements["#toast"].textContent,undefined);
+});
+
+test("switch the interface without translating user input or enum values",async()=>{
+ const {run,elements,requests}=await session({...topic(),name:"保存",question:"图件"});
+ const count=requests.length;
+ run('setInterfaceLanguage("en");render()');
+ assert.match(elements["#side"].innerHTML,/Case library/);
+ assert.match(elements["#bar"].innerHTML,/保存/);
+ assert.match(elements["#page"].innerHTML,/图件/);
+ assert.match(run('select("reading","",["已读"],"已读")'),/value="已读" selected>Read</);
+ assert.match(run('select("design","",[["x","保存"]],"x")'),/value="x" selected>保存</);
+ run('setInterfaceLanguage("ja");render()');
+ assert.match(elements["#side"].innerHTML,/事例ライブラリ/);
+ run('setInterfaceLanguage("invalid")');
+ assert.equal(run("interfaceLanguage"),"ja");
+ run('setInterfaceLanguage("zh-CN");render()');
+ assert.match(elements["#side"].innerHTML,/案例库/);
+ assert.equal(requests.length,count);
+});
+
+test("every fixed interface string has English and Japanese text, including navigation and image filters",async()=>{
+ const {run}=await session(topic());
+ const translated=run('messages');
+ const terms=[...new Set(scripts.flatMap(script=>[...script.matchAll(/\bui\("([^"]+)"\)/g)].map(m=>m[1])))];
+ for(const label of [...terms,...run('[...Object.values(nav),...Object.values(fields),...uploadKinds]')]){
+  assert.ok(Object.hasOwn(translated,label),label);
+  assert.equal(translated[label].length,2,label);
+  for(const text of translated[label])assert.ok(text.trim(),label);
+ }
 });

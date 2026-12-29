@@ -140,7 +140,7 @@ class Handler(BaseHTTPRequestHandler):
         pass
 
 
-def serve(port, folder, launch=True, showcase=False, *, desktop=False):
+def serve(port, folder, launch=True, showcase=False, *, desktop=False, linked=False):
     folder = Path(folder)
     folder.mkdir(parents=True, exist_ok=True)
     with (LocalServer(("127.0.0.1", port), Handler) as server,
@@ -151,8 +151,8 @@ def serve(port, folder, launch=True, showcase=False, *, desktop=False):
         except sqlite3.OperationalError as error:
             raise SystemExit("数据目录已被占用或不可写，请查看已打开的筑迹窗口。") from error
         server.studio = Studio(folder, showcase=showcase)
-        if desktop and not showcase:
-            # The installed personal library is independent from the source tree.
+        if desktop and not linked:
+            # Fresh installed libraries use local samples. Never seed a linked source library.
             from .examples import install
             from .service import save
             if not server.studio.preferences.exists():

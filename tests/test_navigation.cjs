@@ -4,7 +4,7 @@ const assert=require("node:assert/strict");
 const fs=require("node:fs");
 const path=require("node:path");
 const vm=require("node:vm");
-const source=fs.readFileSync(path.join(__dirname,"../studio/static/research.js"),"utf8");
+const source=["i18n.js","research.js"].map(file=>fs.readFileSync(path.join(__dirname,"../studio/static",file),"utf8")).join("\n");
 
 function session(store=new Map()){
  const localStorage={getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v)};
